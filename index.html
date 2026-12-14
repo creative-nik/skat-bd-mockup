@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKAT BD Intelligence System</title>
+<meta name="claude:search" content="A clickable mockup of a business-development tool for a consulting firm: an opportunity register, a screening and bid/no-bid assessment screen with live scoring, a generated decision note, a reference and expert database, and adjustable scoring settings. It looks like a navy and teal web app with tabs and tables, similar to a tender pipeline or CRM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f9,#0b1a26);--card:light-dark(#fff,#122636);--ink:light-dark(#10283a,#e6eef3);--mut:light-dark(#5a6f80,#93a8b8);--line:light-dark(#dbe4ea,#21394b);--navy:#0f3d5c;--teal:#14968a;--go:light-dark(#d7f2e3,#123d2b);--go-i:light-dark(#0f6b3f,#7fe0ad);--cg:light-dark(#fdefc8,#3d3110);--cg-i:light-dark(#8a5a00,#f5cd6b);--ng:light-dark(#fbdada,#43181b);--ng-i:light-dark(#a02222,#ff9a9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:18px}
+header h1{font-size:clamp(22px,3.4vw,32px)}
+header p{margin:0;color:#b9d3e2;font-size:14px;flex:1 1 260px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:12px;width:100%}
+nav button{background:none;border:0;color:#cfe2ec;padding:12px 16px;border-radius:8px 8px 0 0;min-height:44px;white-space:nowrap;font-weight:500}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+.sample{font-size:13px;color:var(--mut);margin:14px 0 0}
+</style>
+<header>
+  <div class="wrap">
+    <h1>SKAT BD Intelligence System</h1>
+    <p>Opportunity scouting and bid/no-bid decision support · Mockup v0.1 · Scoring model v0.2</p>
+    <nav id="nav">
+      <button data-v="register" aria-current="true">Opportunity register</button>
+      <button data-v="assess">Assessment</button>
+      <button data-v="db">References &amp; experts</button>
+      <button data-v="settings">Settings</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:20px 0 48px}
+.view[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi b{display:block;font:700 34px/1 "Inter Tight",sans-serif;margin-top:6px}
+.kpi span{color:var(--mut);font-size:13px}
+.kpi.t b{color:var(--teal)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bar input,.bar select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:44px}
+.bar input{flex:1 1 220px}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:light-dark(#eef5f8,#17304280)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.GO{background:var(--go);color:var(--go-i)}.CG{background:var(--cg);color:var(--cg-i)}.NG{background:var(--ng);color:var(--ng-i)}.PEND{background:var(--line);color:var(--mut)}
+.mut{color:var(--mut);font-size:13px}
+</style>
+<main class="wrap">
+
+<section class="view" id="v-register">
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+    <div class="bar">
+      <input id="q" type="search" placeholder="Search title, country, client, donor">
+      <select id="fstage"><option value="">All stages</option><option>New</option><option>Screened out</option><option>In analysis</option><option>Decided</option></select>
+      <select id="frec"><option value="">All recommendations</option><option value="GO">GO</option><option value="CG">CONDITIONAL GO</option><option value="NG">NO-GO</option></select>
+      <button class="btn" id="addBtn">Add lead</button>
+    </div>
+    <div class="scroll"><table class="stack" id="reg"></table></div>
+    <p class="sample">Sample data for demonstration only: opportunities, references and experts are fictional until real SKAT data is loaded with /ingest.</p>
+  </div>
+  <dialog id="dlg" class="card">
+    <form id="addForm" method="dialog">
+      <h3>Add a lead</h3>
+      <div class="form">
+        <label>Title<input name="title" required></label>
+        <label>Country<input name="country" required></label>
+        <label>Client<input name="client"></label>
+        <label>Donor<select name="donor"></select></label>
+        <label>Theme<select name="theme"></select></label>
+        <label>Service layer<select name="layer"></select></label>
+        <label>Deadline<input name="deadline" type="date" required></label>
+        <label>Estimated value (EUR)<input name="value" type="number" min="0" step="10000"></label>
+      </div>
+      <div class="bar" style="margin-top:14px"><button class="btn" value="ok">Save lead</button><button class="btn ghost" value="cancel" formnovalidate>Cancel</button></div>
+    </form>
+  </dialog>
+</section>
+
+<style>
+dialog{max-width:560px;width:calc(100% - 32px);color:var(--ink)}dialog::backdrop{background:#0008}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.form input,.form select{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+.ahead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.ahead h2{font-size:clamp(22px,3vw,30px);flex:1 1 400px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.card h3{font-size:18px;margin-bottom:10px}
+.verdict{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:18px;border-radius:12px;margin-bottom:16px}
+.verdict b{font:700 clamp(26px,4vw,40px)/1 "Inter Tight",sans-serif}
+.verdict div{flex:1 1 220px}
+.verdict .big{font:700 40px/1 "Inter Tight",sans-serif}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row select{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--teal)}
+.note{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:14px;max-height:420px;overflow:auto}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}dt{color:var(--mut);font-size:13px}dd{margin:0}
+</style>
+<section class="view" id="v-assess" hidden>
+  <div class="ahead">
+    <h2 id="aTitle"></h2>
+    <label class="mut">Opportunity<br><select id="pick" style="border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);min-height:44px"></select></label>
+  </div>
+  <div class="verdict" id="verdict"></div>
+  <div class="grid">
+    <div class="card"><h3>Tender summary</h3><dl id="summary"></dl></div>
+    <div class="card"><h3>Pass 1 · Screening <span class="mut" id="p1tot"></span></h3><div id="p1"></div></div>
+    <div class="card"><h3>Pass 2 · Knock-out criteria</h3><div id="ko"></div></div>
+    <div class="card"><h3>Pass 2 · Weighted score <span class="mut" id="wtot"></span></h3><div id="ws"></div></div>
+    <div class="card"><h3>Matching references and experts</h3><div id="match"></div></div>
+    <div class="card"><h3>Management decision</h3>
+      <p class="mut">The tool recommends; SKAT management decides. Record the decision and the reason.</p>
+      <div class="row"><span>Decision</span><select id="mdec"><option>Pending</option><option>GO</option><option>CONDITIONAL GO</option><option>NO-GO</option></select></div>
+      <label class="mut" style="display:grid;gap:4px;margin-top:10px">Reason / override note<input id="mreason" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px"></label>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="ahead" style="margin-bottom:8px"><h3>Bid/no-bid note</h3><button class="btn" id="copyNote">Copy note</button></div>
+    <div class="note" id="note"></div>
+  </div>
+</section>
+
+<section class="view" id="v-db" hidden>
+  <div class="card" style="margin-bottom:16px"><h3>SKAT_References</h3><div class="scroll"><table class="stack" id="refT"></table></div></div>
+  <div class="card"><h3>SKAT_Experts</h3><div class="scroll"><table class="stack" id="expT"></table></div></div>
+  <p class="sample">Sample records only. Real references and CVs are loaded in step 4 with /ingest.</p>
+</section>
+
+<section class="view" id="v-settings" hidden>
+  <div class="grid">
+    <div class="card"><h3>Weights (must total 100%) <span class="mut" id="wsum"></span></h3><div id="wset"></div></div>
+    <div class="card"><h3>Thresholds</h3><div id="tset"></div></div>
+  </div>
+  <div class="bar" style="margin-top:16px"><button class="btn ghost" id="reset">Reset to model v0.2 defaults and sample data</button></div>
+  <p class="mut">Changes are kept in this browser only and apply to all assessments at once. Agreed changes go into SKAT_Scoring_Model with a version note.</p>
+</section>
+
+</main>
+
+<script>
+{
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const THEMES={"T-WASH":"WASH","T-IWRM":"IWRM / water security","T-WGOV":"Water governance","T-GOV":"Local governance","T-SWM":"Solid waste","T-ENCL":"Energy & climate","T-BUILD":"Building & settlements","T-KM":"Knowledge & learning"};
+const LAYERS={"S-IMPL":"Project implementation","S-CONS":"Consultancy","S-BACK":"Backstopping","S-FIL":"Facilitation & training","S-ME":"M&E / reviews","S-DES":"Design & supervision","S-EXCL":"Works / supply"};
+const DONORS=["SDC","SECO","EU","World Bank","WBIF / EIB / EBRD","KfW / GIZ","ADA / Sida","UN agencies","ADB / AfDB","National / utility"];
+const P1=["Strategic fit","Geography fit","Service-layer relevance","Likely buyer","Eligibility basics","Timing / value"];
+const KO=[["K1","Legal / nationality eligibility"],["K2","Financial thresholds"],["K3","Mandatory similar assignments"],["K4","Mandatory key experts"],["K5","Conflict of interest"]];
+const KOS={pass:"Met",partner:"Gap – partner can close",fail:"Fail"};
+const WN=["Reference match","Key experts available","Client relationship & competition","Strategic value","Financial attractiveness","Bid effort vs win probability","Risk"];
+const DEF={w:[25,20,15,15,10,10,5],p1:12,go:3.8,cg:3.0,minVal:100000};
+const REFS=[
+ ["R-001","Rural water supply and sanitation, phase II","Moldova","SDC","T-WASH","S-IMPL","Lead",4.2,"2019–2023"],
+ ["R-002","Groundwater management and protection programme","North Macedonia","SDC","T-IWRM","S-IMPL","Lead",3.6,"2020–2025"],
+ ["R-003","Municipal water utility performance improvement","Kosovo","SDC","T-WGOV","S-IMPL","Consortium lead",2.9,"2018–2022"],
+ ["R-004","Thematic backstopping, water network","Global","SDC","T-KM","S-BACK","Lead",1.1,"2021–2025"],
+ ["R-005","River basin management plan support","Albania","EU","T-IWRM","S-CONS","Partner",0.8,"2017–2019"],
+ ["R-006","Local public services and decentralisation","Moldova","SDC","T-GOV","S-IMPL","Consortium lead",5.4,"2016–2022"],
+ ["R-007","Climate-resilient small-town water supply study","Kyrgyzstan","SECO","T-ENCL","S-CONS","Lead",0.4,"2022–2023"],
+ ["R-008","Regional solid waste feasibility study","Serbia","KfW / GIZ","T-SWM","S-CONS","Subcontractor",0.3,"2021"]];
+const EXPS=[
+ ["E-01","Team leader, water governance","Internal","EN, DE, FR",22,"Balkans, Moldova","T-WGOV, T-WASH"],
+ ["E-02","Hydrogeologist","Associate","EN, MK, SQ",15,"North Macedonia, Albania","T-IWRM"],
+ ["E-03","Sanitation engineer","Internal","EN, RO, RU",12,"Moldova, Ukraine","T-WASH"],
+ ["E-04","Decentralisation specialist","Associate","EN, SR",18,"Western Balkans","T-GOV"],
+ ["E-05","Climate adaptation expert","Internal","EN, FR",10,"Central Asia, Africa","T-ENCL"],
+ ["E-06","Training and facilitation lead","Internal","EN, DE",14,"Global","T-KM"]];
+const SAMPLE=[
+ {id:"OP-2026-014",title:"Technical assistance for water utility reform",country:"North Macedonia",client:"Ministry of Environment",donor:"SDC",theme:"T-WGOV",layer:"S-IMPL",deadline:"2027-02-10",value:3200000,stage:"In analysis",p1:[3,3,3,3,3,3],ko:["pass","pass","pass","pass","pass"],w:[5,4,4,4,4,3,4],refs:["R-003","R-002","R-001"],exps:["E-01","E-02"],dec:"Pending"},
+ {id:"OP-2026-015",title:"River basin management plan for the Drin basin",country:"Albania",client:"National Water Agency",donor:"EU",theme:"T-IWRM",layer:"S-CONS",deadline:"2027-01-28",value:1800000,stage:"In analysis",p1:[3,2,3,1,2,3],ko:["pass","partner","pass","pass","pass"],w:[4,3,2,4,3,3,4],refs:["R-005","R-002"],exps:["E-02"],dec:"Pending"},
+ {id:"OP-2026-016",title:"Rural sanitation scale-up programme",country:"Moldova",client:"Regional development agency",donor:"World Bank",theme:"T-WASH",layer:"S-IMPL",deadline:"2027-02-20",value:4500000,stage:"In analysis",p1:[3,3,3,2,2,3],ko:["partner","partner","pass","pass","pass"],w:[4,4,3,4,4,2,3],refs:["R-001","R-006"],exps:["E-03"],dec:"Pending"},
+ {id:"OP-2026-017",title:"Construction of wastewater treatment plant",country:"Serbia",client:"City water utility",donor:"KfW / GIZ",theme:"T-WASH",layer:"S-EXCL",deadline:"2027-01-15",value:12000000,stage:"Screened out",p1:[2,2,0,1,1,2],ko:["fail","fail","partner","partner","pass"],w:[2,2,2,2,2,1,3],refs:[],exps:[],dec:"NO-GO"},
+ {id:"OP-2026-018",title:"Climate adaptation of small-town water systems",country:"Uzbekistan",client:"Ministry of Water Resources",donor:"ADB / AfDB",theme:"T-ENCL",layer:"S-CONS",deadline:"2027-02-05",value:900000,stage:"New",p1:[2,2,3,1,2,3],ko:["pass","pass","partner","pass","pass"],w:[3,3,2,4,3,3,2],refs:["R-007"],exps:["E-05"],dec:"Pending"},
+ {id:"OP-2026-019",title:"Backstopping mandate for decentralisation programme",country:"Kosovo",client:"Swiss Embassy",donor:"SDC",theme:"T-GOV",layer:"S-BACK",deadline:"2026-12-22",value:350000,stage:"Decided",p1:[3,3,3,3,3,1],ko:["pass","pass","pass","pass","pass"],w:[4,4,5,3,3,4,5],refs:["R-006","R-004"],exps:["E-04","E-06"],dec:"GO"},
+ {id:"OP-2026-020",title:"Training of utility staff in non-revenue water",country:"Ukraine",client:"Utility association",donor:"UN agencies",theme:"T-KM",layer:"S-FIL",deadline:"2027-01-30",value:250000,stage:"New",p1:[2,2,3,1,3,3],ko:["pass","pass","pass","pass","pass"],w:[3,3,2,3,2,4,2],refs:["R-004"],exps:["E-06"],dec:"Pending"}];
+
+const KEY="skatbd.v1";
+let S;
+const load=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!S.opps)S={opps:structuredClone(SAMPLE),cfg:structuredClone(DEF),cur:SAMPLE[0].id,view:"register"}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+load();
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const eur=v=>v?"EUR "+(v>=1e6?(v/1e6).toFixed(1)+"M":Math.round(v/1e3)+"k"):"NOT FOUND";
+const days=d=>{const [y,m,dd]=d.split("-").map(Number);return Math.round((new Date(y,m-1,dd)-TODAY)/864e5)};
+const fmtD=d=>{const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+
+function calc(o){
+  const c=S.cfg,p1=o.p1.reduce((a,b)=>a+b,0),pass=p1>=c.p1&&o.p1[4]>0;
+  const ws=o.w.reduce((a,s,i)=>a+s*c.w[i]/100,0);
+  const fail=o.ko.includes("fail")&&o.ko.some((k,i)=>k==="fail"&&i===4||k==="fail");
+  const part=o.ko.includes("partner");
+  let rec;
+  if(o.ko.includes("fail")||ws<c.cg)rec="NG";else if(part||ws<c.go)rec="CG";else rec="GO";
+  if(!pass&&rec!=="NG")rec="NG";
+  let role="—";
+  if(rec!=="NG"){if(!part&&o.w[0]>=4&&o.w[1]>=4)role="Lead bidder";else if(o.w[0]>=4)role="Consortium lead";else if(o.w[2]<=2)role="Junior partner";else role="Subcontractor"}
+  return {p1,pass,ws,rec,role,part};
+}
+const RN={GO:"GO",CG:"CONDITIONAL GO",NG:"NO-GO"};
+const tag=r=>`<span class="tag ${r}">${RN[r]||esc(r)}</span>`;
+const dtag=d=>d==="Pending"?`<span class="tag PEND">Pending</span>`:tag({"GO":"GO","CONDITIONAL GO":"CG","NO-GO":"NG"}[d]);
+
+function renderKpis(){
+  const os=S.opps,cs=os.map(calc);
+  const soon=os.filter(o=>{const d=days(o.deadline);return d>=0&&d<=14&&o.stage!=="Screened out"}).length;
+  const k=[["Leads in register",os.length,""],["Passed screening",cs.filter(c=>c.pass).length,"t"],["Recommended GO",cs.filter(c=>c.rec==="GO").length,"t"],["Conditional GO",cs.filter(c=>c.rec==="CG").length,""],["Deadline within 14 days",soon,""],["Awaiting decision",os.filter(o=>o.dec==="Pending").length,""]];
+  $("kpis").innerHTML=k.map(([l,v,t])=>`<div class="card kpi ${t}"><span>${l}</span><b>${v}</b></div>`).join("");
+}
+function renderReg(){
+  const q=$("q").value.toLowerCase(),fs=$("fstage").value,fr=$("frec").value;
+  const rows=S.opps.filter(o=>{const c=calc(o);return(!q||[o.title,o.country,o.client,o.donor].join(" ").toLowerCase().includes(q))&&(!fs||o.stage===fs)&&(!fr||c.rec===fr)})
+   .sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  $("reg").innerHTML=`<thead><tr><th>ID</th><th>Opportunity</th><th>Country</th><th>Donor</th><th>Value</th><th>Deadline</th><th>Screen</th><th>Score</th><th>Recommendation</th><th>Decision</th></tr></thead><tbody>`+
+  rows.map(o=>{const c=calc(o),d=days(o.deadline);return `<tr class="click" data-id="${esc(o.id)}" tabindex="0"><td class="mut">${esc(o.id)}</td><td><b>${esc(o.title)}</b><div class="mut">${esc(THEMES[o.theme])} · ${esc(LAYERS[o.layer])}</div></td><td>${esc(o.country)}</td><td>${esc(o.donor)}</td><td>${eur(o.value)}</td><td>${fmtD(o.deadline)}<div class="mut">${d<0?"closed":d+" days"}</div></td><td>${c.p1}/18</td><td>${c.ws.toFixed(2)}</td><td>${tag(c.rec)}</td><td>${dtag(o.dec)}</td></tr>`}).join("")+
+  (rows.length?"":`<tr><td colspan="10" class="mut">No leads match these filters.</td></tr>`)+"</tbody>";
+}
+const cur=()=>S.opps.find(o=>o.id===S.cur)||S.opps[0];
+const sel=(id,opts,v)=>`<select data-k="${id}">${opts.map(([val,l])=>`<option value="${val}"${String(val)===String(v)?" selected":""}>${esc(l)}</option>`).join("")}</select>`;
+
+function renderAssess(){
+  const o=cur(),c=calc(o);
+  $("pick").innerHTML=S.opps.map(x=>`<option value="${esc(x.id)}"${x.id===o.id?" selected":""}>${esc(x.id)} – ${esc(x.title)}</option>`).join("");
+  $("aTitle").textContent=o.title;
+  const bg={GO:"var(--go)",CG:"var(--cg)",NG:"var(--ng)"}[c.rec],fg={GO:"var(--go-i)",CG:"var(--cg-i)",NG:"var(--ng-i)"}[c.rec];
+  const gaps=o.ko.map((k,i)=>k!=="pass"?KO[i][1]+(k==="partner"?" (partner needed)":" (fail)"):null).filter(Boolean);
+  $("verdict").style.background=bg;$("verdict").style.color=fg;
+  $("verdict").innerHTML=`<b>${RN[c.rec]}</b><div><div>Recommended role: <strong>${c.role}</strong></div><div>${gaps.length?"Key gaps: "+esc(gaps.join("; ")):"No knock-out gaps"}${c.pass?"":" · Did not pass screening"}</div></div><span class="big">${c.ws.toFixed(2)}</span>`;
+  const d=days(o.deadline);
+  $("summary").innerHTML=[["ID",o.id],["Country",o.country],["Client",o.client||"NOT FOUND"],["Donor",o.donor],["Theme",THEMES[o.theme]],["Service layer",LAYERS[o.layer]],["Estimated value",eur(o.value)],["Deadline",fmtD(o.deadline)+(d<0?" (closed)":` (${d} days)`)],["Stage",o.stage]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  $("p1tot").textContent=`${c.p1}/18 · ${c.pass?"passes":"does not pass"} (threshold ${S.cfg.p1})`;
+  $("p1").innerHTML=P1.map((n,i)=>`<div class="row"><span>${n}</span>${sel("p1."+i,[[0,"0"],[1,"1"],[2,"2"],[3,"3"]],o.p1[i])}</div>`).join("");
+  $("ko").innerHTML=KO.map(([k,n],i)=>`<div class="row"><span><span class="mut">${k}</span> ${n}</span>${sel("ko."+i,Object.entries(KOS),o.ko[i])}</div>`).join("");
+  $("wtot").textContent=`${c.ws.toFixed(2)} / 5`;
+  $("ws").innerHTML=WN.map((n,i)=>`<div class="row"><span>${n} <span class="mut">${S.cfg.w[i]}%</span><div class="meter"><i style="width:${o.w[i]*20}%"></i></div></span>${sel("w."+i,[1,2,3,4,5].map(x=>[x,x]),o.w[i])}</div>`).join("");
+  const refs=o.refs.map(r=>REFS.find(x=>x[0]===r)).filter(Boolean),exps=o.exps.map(e=>EXPS.find(x=>x[0]===e)).filter(Boolean);
+  $("match").innerHTML=(refs.length?refs.map(r=>`<div class="row"><span><span class="mut">${r[0]}</span> ${esc(r[1])}<div class="mut">${esc(r[2])} · ${esc(r[3])} · ${esc(r[6])} · EUR ${r[7]}M · ${r[8]}</div></span></div>`).join(""):`<p class="mut">No matching references found (NOT FOUND).</p>`)+
+   `<h3 style="margin-top:14px">Experts</h3>`+(exps.length?exps.map(e=>`<div class="row"><span><span class="mut">${e[0]}</span> ${esc(e[1])}<div class="mut">${e[2]} · ${e[4]} years · ${esc(e[5])}</div></span></div>`).join(""):`<p class="mut">No matching experts found (NOT FOUND).</p>`);
+  $("mdec").value=o.dec;$("mreason").value=o.reason||"";
+  $("note").textContent=note(o,c,gaps,refs,exps);
+}
+function note(o,c,gaps,refs,exps){
+  return `BID/NO-BID NOTE – ${o.id}
+${o.title}
+Prepared: ${TODAY.toLocaleDateString("en-GB")} · Scoring model v0.2
+
+1. Opportunity
+Country: ${o.country} | Client: ${o.client||"NOT FOUND"} | Donor: ${o.donor}
+Theme: ${THEMES[o.theme]} | Service: ${LAYERS[o.layer]}
+Value: ${eur(o.value)} | Deadline: ${fmtD(o.deadline)}
+
+2. Recommendation: ${RN[c.rec]}
+Recommended role: ${c.role}
+Screening: ${c.p1}/18 (${c.pass?"passed":"not passed"}) | Weighted score: ${c.ws.toFixed(2)}/5
+
+3. Rationale
+${WN.map((n,i)=>`- ${n}: ${o.w[i]}/5`).join("\n")}
+
+4. Key gaps and conditions
+${gaps.length?gaps.map(g=>"- "+g).join("\n"):"- None identified"}
+
+5. Evidence
+References: ${refs.length?refs.map(r=>r[0]).join(", "):"NOT FOUND"}
+Experts: ${exps.length?exps.map(e=>e[0]).join(", "):"NOT FOUND"}
+
+6. Decision needed
+Management decision: ${o.dec}${o.reason?" – "+o.reason:""}
+The final decision rests with SKAT management.`;
+}
+function renderDb(){
+  $("refT").innerHTML=`<thead><tr><th>ID</th><th>Project</th><th>Country</th><th>Donor</th><th>Theme</th><th>Role</th><th>Value (EUR M)</th><th>Period</th></tr></thead><tbody>`+REFS.map(r=>`<tr><td class="mut">${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(THEMES[r[4]])}</td><td>${esc(r[6])}</td><td>${r[7]}</td><td>${r[8]}</td></tr>`).join("")+"</tbody>";
+  $("expT").innerHTML=`<thead><tr><th>ID</th><th>Profile</th><th>Type</th><th>Languages</th><th>Years</th><th>Regions</th><th>Themes</th></tr></thead><tbody>`+EXPS.map(e=>`<tr><td class="mut">${e[0]}</td><td>${esc(e[1])}</td><td>${e[2]}</td><td>${e[3]}</td><td>${e[4]}</td><td>${esc(e[5])}</td><td>${e[6]}</td></tr>`).join("")+"</tbody>";
+}
+function renderSettings(){
+  const c=S.cfg,sum=c.w.reduce((a,b)=>a+b,0);
+  $("wsum").textContent=`· total ${sum}%`;$("wsum").style.color=sum===100?"":"var(--ng-i)";
+  const num=(k,v,step,min,max)=>`<input type="number" data-c="${k}" value="${v}" step="${step}" min="${min}" max="${max}" style="width:110px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px">`;
+  $("wset").innerHTML=WN.map((n,i)=>`<div class="row"><span>W${i+1} ${n}</span>${num("w."+i,c.w[i],5,0,100)}</div>`).join("");
+  $("tset").innerHTML=[["p1","Pass 1 threshold (of 18)",1,0,18],["go","GO from weighted score",0.1,1,5],["cg","CONDITIONAL GO from",0.1,1,5],["minVal","Minimum contract value (EUR)",10000,0,1e8]].map(([k,n,s,mi,ma])=>`<div class="row"><span>${n}</span>${num(k,c[k],s,mi,ma)}</div>`).join("");
+}
+function show(v){
+  S.view=v;save();
+  document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));
+  document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);
+  ({register:()=>{renderKpis();renderReg()},assess:renderAssess,db:renderDb,settings:renderSettings})[v]();
+  if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);
+}
+
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)});
+["q","fstage","frec"].forEach(id=>$(id).addEventListener("input",renderReg));
+const openRow=e=>{const tr=e.target.closest("tr[data-id]");if(tr){S.cur=tr.dataset.id;show("assess")}};
+$("reg").addEventListener("click",openRow);
+$("reg").addEventListener("keydown",e=>{if(e.key==="Enter")openRow(e)});
+$("pick").addEventListener("change",e=>{S.cur=e.target.value;save();renderAssess()});
+$("v-assess").addEventListener("change",e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  const [f,i]=k.split("."),o=cur();o[f][+i]=f==="ko"?e.target.value:+e.target.value;save();renderAssess();
+});
+$("mdec").addEventListener("change",e=>{const o=cur();o.dec=e.target.value;if(o.dec!=="Pending")o.stage="Decided";save();renderAssess()});
+$("mreason").addEventListener("input",e=>{cur().reason=e.target.value;save();$("note").textContent=note(cur(),calc(cur()),cur().ko.map((k,i)=>k!=="pass"?KO[i][1]+(k==="partner"?" (partner needed)":" (fail)"):null).filter(Boolean),cur().refs.map(r=>REFS.find(x=>x[0]===r)).filter(Boolean),cur().exps.map(x=>EXPS.find(y=>y[0]===x)).filter(Boolean))});
+$("copyNote").addEventListener("click",async e=>{try{await navigator.clipboard.writeText($("note").textContent);e.target.textContent="Copied"}catch(err){e.target.textContent="Select the text to copy"}setTimeout(()=>e.target.textContent="Copy note",1800)});
+$("v-settings").addEventListener("change",e=>{
+  const k=e.target.dataset.c;if(!k)return;const v=+e.target.value;
+  if(k.startsWith("w."))S.cfg.w[+k.split(".")[1]]=v;else S.cfg[k]=v;save();renderSettings();
+});
+$("reset").addEventListener("click",()=>{S={opps:structuredClone(SAMPLE),cfg:structuredClone(DEF),cur:SAMPLE[0].id,view:"settings"};save();renderSettings()});
+
+const f=$("addForm");
+f.donor.innerHTML=DONORS.map(d=>`<option>${d}</option>`).join("");
+f.theme.innerHTML=Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+f.layer.innerHTML=Object.entries(LAYERS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("addBtn").addEventListener("click",()=>{f.reset();$("dlg").showModal()});
+$("dlg").addEventListener("close",()=>{
+  if($("dlg").returnValue!=="ok")return;
+  const d=Object.fromEntries(new FormData(f));
+  const n=S.opps.length+14;
+  S.opps.push({id:"OP-2026-0"+String(n).padStart(2,"0"),title:d.title,country:d.country,client:d.client,donor:d.donor,theme:d.theme,layer:d.layer,deadline:d.deadline,value:+d.value||0,stage:"New",p1:[2,2,2,1,2,2],ko:["pass","pass","pass","pass","pass"],w:[3,3,3,3,3,3,3],refs:[],exps:[],dec:"Pending"});
+  save();renderKpis();renderReg();
+});
+
+const h=location.hash.slice(1);
+show(["register","assess","db","settings"].includes(h)?h:"register");
+window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(["register","assess","db","settings"].includes(v)&&v!==S.view)show(v)});
+}
+</script>
+</body>
+</html>
