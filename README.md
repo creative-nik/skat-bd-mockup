@@ -2,12 +2,12 @@
 
 Clickable mockup of an AI-supported tool for scouting project opportunities and supporting bid/no-bid decisions.
 
-**Status:** mockup v0.1, scoring model v0.2. All opportunities, references and experts are **fictional sample data**.
+**Status:** mockup v0.2 (Western Balkans WB6 pilot), scoring model v0.2. All opportunities, references and experts are **fictional sample data**.
 
 ## Screens
 
-- **Opportunity register** – leads with search and filters, sorted by deadline; add a lead.
-- **Assessment** – tender summary, Pass 1 screening (0–3 × 6 criteria), knock-out checks, weighted bid/no-bid score (W1–W7), GO / CONDITIONAL GO / NO-GO recommendation, recommended role, key gaps, management decision and a generated bid/no-bid note.
+- **Opportunity register** – live tenders and early pipeline signals, with type, procurement route, eligibility risk and next action; search, filters, sorted by deadline; add a lead.
+- **Assessment** – tender summary, tracking (type, procurement route, contracting authority, eligibility risk with per-donor note, partner need, next action), Pass 1 screening (0–3 × 6 criteria), knock-out checks, weighted bid/no-bid score (W1–W7), GO / CONDITIONAL GO / NO-GO recommendation (TRACK for pipeline signals), recommended role, key gaps, management decision and a generated bid/no-bid note.
 - **References & experts** – sample reference and expert database.
 - **Settings** – adjustable weights and thresholds.
 
