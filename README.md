@@ -2,7 +2,7 @@
 
 Clickable mockup of an AI-supported tool for scouting project opportunities and supporting bid/no-bid decisions.
 
-**Status:** mockup v0.2 (Western Balkans WB6 pilot), scoring model v0.2. All opportunities, references and experts are **fictional sample data**.
+**Status:** mockup v0.3 (Western Balkans WB6 pilot), scoring model v0.3. Themes, service layers, funder groups and eligibility defaults follow SKAT's WB6 funding-source assessment (Aug 2026). All opportunities, references and experts are **fictional sample data**.
 
 ## Screens
 
