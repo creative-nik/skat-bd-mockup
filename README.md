@@ -17,3 +17,17 @@ Edits are stored only in the viewer's browser (localStorage). The final decision
 ## Run
 
 Open `index.html` in a browser, or view it on GitHub Pages.
+
+## Version 0.5 (separate link)
+
+Version 0.5 is published separately at `/v05/` (https://creative-nik.github.io/skat-bd-mockup/v05/); the main page keeps version 0.4. New in 0.5:
+
+- **Automatic screening** – all six Pass 1 scores are calculated from the Strategy tab (theme, country and service priorities, contract thresholds); a service-layer or eligibility score of 0 stops the lead. Every score can be overwritten and reset to automatic.
+- **Automatic tracking fields** – default procurement route and eligibility risk per funder, partner need built from the gaps, next action from stage and deadline.
+- **Strategy tab** – theme, country and service priorities, funder defaults and contract parameters, editable; all leads are re-scored at once.
+- **Quick add from text** – paste a tender notice and the tool suggests title, country, funder, theme, service type, tender or signal, deadline, value and client.
+- **Positioning hint** – the bid/no-bid note suggests SECO / IFI framing for the theme.
+- **Monitoring tab** – weekly and monthly sources with links, "checked" dates and overdue flags.
+- **Pipeline overview** – leads by country, funder group and recommendation.
+
+All data remains fictional sample data.
