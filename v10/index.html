@@ -33,6 +33,21 @@ nav button{flex:0 0 auto;background:none;border:0;color:#cfe2ec;padding:12px 16p
 nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
 .sample{font-size:13px;color:var(--mut);margin:14px 0 0}
 .grid>.card.wide{grid-column:1/-1}
+.mhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.mhead h3{margin:0 6px;min-width:9em;text-align:center}.mhead .btn{min-width:44px;padding:8px 12px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.mwd{font-size:12px;font-weight:600;color:var(--mut);padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+.mday{min-height:104px;padding:4px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;cursor:pointer;overflow:hidden}
+.mday:hover{background:light-dark(#eef5f8,#17304280)}.mday.wkend{background:light-dark(#f8fafb,#0f2232)}.mday.out{opacity:.45}.mday.sel{outline:2px solid var(--teal);outline-offset:-2px}
+.mday .dn{font-size:13px;font-weight:600;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.mday.today .dn{background:var(--teal);color:#fff}
+.mev{display:block;font-size:11.5px;line-height:1.25;padding:2px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.mday .more{font-size:11px;color:var(--mut)}.mday .dots{display:none;gap:3px;flex-wrap:wrap}.mday .dots i{width:7px;height:7px;border-radius:50%;display:block}
+.dots i.DL,.mlegend i.DL{background:var(--ng-i)}.dots i.DD,.mlegend i.DD{background:var(--cg-i)}.dots i.SIG,.mlegend i.SIG{background:light-dark(#4b3a8a,#c9bdf5)}.mlegend i.tday{background:var(--teal);border-radius:50%}
+.mlegend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--mut)}.mlegend span{display:flex;align-items:center;gap:6px}.mlegend i{width:10px;height:10px;border-radius:2px;display:block}
+.mselbox{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.mselbox h3{font-size:16px}
+#calModes button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+@media(max-width:700px){.mselbox .citem{grid-template-columns:auto minmax(0,1fr)}.mselbox .citem>span:first-child{display:none}.mday{min-height:58px}.mev,.mday .more{display:none}.mday .dots{display:flex}.mwd{font-size:11px;padding:4px}}
+
 #bidBox .row{grid-template-columns:minmax(8em,auto) minmax(0,1fr)}#bidBox .row select{width:100%}
 .rolebar{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:#cfe2ec}.rolebar label{display:flex;gap:6px;align-items:center}.rolebar select,.rolebar input{padding:6px 8px;border-radius:8px;border:1px solid #3c6a88;background:#0b2e46;color:#fff;min-height:36px;font-size:14px}.rolebar input{width:150px}
 button:disabled,select:disabled,input:disabled{opacity:.55;cursor:not-allowed}
@@ -228,7 +243,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}d
 </section>
 
 <section class="view" id="v-calendar" hidden>
-  <div class="card" style="margin-bottom:16px"><h3>Next 8 weeks</h3><p class="mut" style="margin:0">Tender deadlines, bid/no-bid decision dates (10 days before each deadline) and expected dates of pipeline signals, for leads that passed screening. Click an item to open it.</p><div id="calSum" style="margin-top:10px"></div></div>
+  <div class="card" style="margin-bottom:16px"><div class="ahead" style="margin-bottom:6px"><h3>Calendar</h3><div class="bar" id="calModes" style="margin:0"><button class="btn ghost" data-cm="month">Month</button><button class="btn ghost" data-cm="list">Next 8 weeks</button></div></div><p class="mut" style="margin:0">Tender deadlines, bid/no-bid decision dates (10 days before each deadline) and expected dates of pipeline signals, for open leads that passed screening. Click an item to open it.</p><div id="calSum" style="margin-top:10px"></div></div>
   <div id="cal"></div>
 </section>
 
@@ -639,23 +654,43 @@ function renderMon(){
 }
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const pdate=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+function calItems(){
+  const items=[];
+  S.opps.forEach(o=>{if(o.past||o.dec==="NO-GO")return;if(o.dec==="Pending"&&!calc(o).pass)return;
+    const dl=pdate(o.deadline),closed=o.stage==="Decided"&&days(o.deadline)<0;
+    if(o.kind==="Signal")items.push({d:dl,t:"Signal expected",c:"SIG",o,closed});
+    else{items.push({d:dl,t:"Tender deadline",c:"DL",o,closed});if(o.dec==="Pending"){const dd=new Date(dl);dd.setDate(dd.getDate()-10);items.push({d:dd,t:"Decide bid/no-bid",c:"DD",o})}}});
+  return items;
+}
 function renderCal(){
+  const items=calItems().filter(i=>!i.closed);
   const start=new Date(TODAY);start.setDate(start.getDate()-((start.getDay()+6)%7));
   const end=new Date(start);end.setDate(end.getDate()+56);
-  const items=[];
-  S.opps.forEach(o=>{if(o.dec==="NO-GO")return;if(o.dec==="Pending"&&!calc(o).pass)return;if(o.stage==="Decided"&&days(o.deadline)<0)return;
-    const dl=pdate(o.deadline);
-    if(o.kind==="Signal")items.push({d:dl,t:"Signal expected",c:"SIG",o});
-    else{items.push({d:dl,t:"Tender deadline",c:"DL",o});if(o.dec==="Pending"){const dd=new Date(dl);dd.setDate(dd.getDate()-10);items.push({d:dd,t:"Decide bid/no-bid",c:"DD",o})}}});
   const overdue=items.filter(i=>i.d<TODAY&&i.t==="Decide bid/no-bid");
   const inRange=items.filter(i=>i.d>=start&&i.d<end).sort((a,b)=>a.d-b.d);
-  $("calSum").innerHTML=`<span class="tag DL">${inRange.filter(i=>i.t==="Tender deadline").length} deadlines</span> <span class="tag DD">${inRange.filter(i=>i.t==="Decide bid/no-bid").length} decisions due</span> <span class="tag SIG">${inRange.filter(i=>i.c==="SIG").length} signals expected</span>${overdue.length?` <span class="tag OD">${overdue.length} decision${overdue.length===1?"":"s"} overdue</span>`:""}`;
+  $("calSum").innerHTML=`<span class="tag DL">${inRange.filter(i=>i.t==="Tender deadline").length} deadline${inRange.filter(i=>i.t==="Tender deadline").length===1?"":"s"}</span> <span class="tag DD">${inRange.filter(i=>i.t==="Decide bid/no-bid").length} decisions due</span> <span class="tag SIG">${inRange.filter(i=>i.c==="SIG").length} signals expected</span>${overdue.length?` <span class="tag OD">${overdue.length} decision${overdue.length===1?"":"s"} overdue</span>`:""} <span class="mut">in the next 8 weeks</span>`;
+  const mode=S.calMode||"month";
+  document.querySelectorAll("#calModes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cm===mode));
+  const ov=overdue.length?`<div class="card week"><h3>Overdue decisions</h3>${overdue.map(i=>`<div class="citem" data-id="${esc(i.o.id)}" tabindex="0"><span>${i.d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span><span class="tag OD">Decision overdue</span><span><b>${esc(i.o.title)}</b> <span class="mut">${esc(i.o.id)}</span></span></div>`).join("")}</div>`:"";
+  if(mode==="month"){
+    if(!S.calM)S.calM=ymd(TODAY).slice(0,7);
+    const [y,m]=S.calM.split("-").map(Number),first=new Date(y,m-1,1),gs=new Date(first);gs.setDate(1-((first.getDay()+6)%7));
+    const last=new Date(y,m,0),ge=new Date(last);ge.setDate(last.getDate()+(7-((last.getDay()+6)%7))-1);
+    const ts=ymd(TODAY);let cells="";
+    for(let d=new Date(gs);d<=ge;d.setDate(d.getDate()+1)){const k=ymd(d),its=items.filter(i=>ymd(i.d)===k),out=d.getMonth()!==m-1,wk=d.getDay()===0||d.getDay()===6;
+      cells+=`<div class="mday${out?" out":""}${wk?" wkend":""}${k===ts?" today":""}${S.calSel===k?" sel":""}" data-day="${k}" tabindex="0" aria-label="${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}${its.length?", "+its.length+" item"+(its.length===1?"":"s"):""}"><span class="dn">${d.getDate()}</span>${its.slice(0,3).map(i=>`<span class="mev ${i.c}" data-id="${esc(i.o.id)}" title="${esc(i.t+": "+i.o.title)}">${esc(i.o.title)}</span>`).join("")}${its.length>3?`<span class="more">+${its.length-3} more</span>`:""}${its.length?`<span class="dots">${its.map(i=>`<i class="${i.c}"></i>`).join("")}</span>`:""}</div>`}
+    const mi=items.filter(i=>i.d.getFullYear()===y&&i.d.getMonth()===m-1);
+    const sel=S.calSel&&S.calSel.slice(0,7)===S.calM?S.calSel:null,selIts=sel?items.filter(i=>ymd(i.d)===sel):[];
+    $("cal").innerHTML=ov+`<div class="card"><div class="mhead"><button class="btn ghost" data-mnav="-1" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</h3><button class="btn ghost" data-mnav="1" aria-label="Next month">›</button><button class="btn ghost" data-mnav="0">Today</button><span class="mut">${[["DL","deadline"],["DD","decision"],["SIG","signal"]].map(([c,w])=>{const n=mi.filter(i=>i.c===c).length;return n+" "+w+(n===1?"":"s")}).join(" · ")} this month</span></div>
+      <div class="mgrid">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(w=>`<div class="mwd">${w}</div>`).join("")}${cells}</div>
+      <div class="mlegend"><span><i class="DL"></i>Tender deadline</span><span><i class="DD"></i>Decide bid/no-bid</span><span><i class="SIG"></i>Signal expected</span><span><i class="tday"></i>Today</span></div>
+      ${sel?`<div class="mselbox"><h3>${pdate(sel).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</h3>${selIts.length?selIts.map(i=>`<div class="citem" data-id="${esc(i.o.id)}" tabindex="0"><span class="mut">${esc(i.o.id)}</span><span class="tag ${i.c}">${i.t}</span><span><b>${esc(i.o.title)}</b> <span class="mut">${esc(i.o.country)} · ${esc(i.o.donor)} · ${eur(i.o.value)}</span></span></div>`).join(""):`<p class="mut" style="margin:0">Nothing on this day.</p>`}</div>`:`<p class="mut" style="margin:10px 0 0">Click a day to see its items; click an item to open the lead.</p>`}</div>`;
+    return}
   let html="";
   for(let w=0;w<8;w++){const ws=new Date(start);ws.setDate(ws.getDate()+7*w);const we=new Date(ws);we.setDate(we.getDate()+7);
     const its=inRange.filter(i=>i.d>=ws&&i.d<we);
     html+=`<div class="card week"><h3>Week of ${ws.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}${w===0?" (this week)":""}</h3>`+(its.length?its.map(i=>`<div class="citem" data-id="${esc(i.o.id)}" tabindex="0"><span>${i.d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</span><span class="tag ${i.c}">${i.t}</span><span><b>${esc(i.o.title)}</b> <span class="mut">${esc(i.o.id)} · ${esc(i.o.country)} · ${esc(i.o.donor)}</span></span></div>`).join(""):`<p class="mut" style="margin:0">Nothing due.</p>`)+`</div>`}
-  if(overdue.length)html=`<div class="card week"><h3>Overdue decisions</h3>${overdue.map(i=>`<div class="citem" data-id="${esc(i.o.id)}" tabindex="0"><span>${i.d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span><span class="tag OD">Decision overdue</span><span><b>${esc(i.o.title)}</b> <span class="mut">${esc(i.o.id)}</span></span></div>`).join("")}</div>`+html;
-  $("cal").innerHTML=html;
+  $("cal").innerHTML=ov+html;
 }
 function renderLearn(){
   const dec=S.opps.filter(o=>o.dec&&o.dec!=="Pending");
@@ -688,8 +723,11 @@ $("v-strategy").addEventListener("change",e=>{const k=e.target.dataset.s;if(!k)r
   save();$("stratMsg").textContent=" Saved – all leads re-scored.";});
 $("stratReset").addEventListener("click",()=>{S.strat=structuredClone(STRAT0);save();renderStrategy();$("stratMsg").textContent=" Reset to SKAT_Strategy v0.4."});
 $("v-monitor").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.mon;if(!id)return;const d=TODAY;S.mon[id]=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;save();renderMon()});
-$("cal").addEventListener("click",e=>{const it=e.target.closest(".citem");if(it){S.cur=it.dataset.id;show("assess")}});
-$("cal").addEventListener("keydown",e=>{if(e.key==="Enter"){const it=e.target.closest(".citem");if(it){S.cur=it.dataset.id;show("assess")}}});
+$("cal").addEventListener("click",e=>{const ev=e.target.closest(".mev,.citem");if(ev){S.cur=ev.dataset.id;show("assess");return}
+  const nv=e.target.closest("[data-mnav]");if(nv){const k=+nv.dataset.mnav;if(!k){S.calM=ymd(TODAY).slice(0,7);S.calSel=ymd(TODAY)}else{const [y,m]=S.calM.split("-").map(Number),d=new Date(y,m-1+k,1);S.calM=ymd(d).slice(0,7)}save();renderCal();return}
+  const day=e.target.closest(".mday");if(day){S.calSel=day.dataset.day;if(day.classList.contains("out"))S.calM=day.dataset.day.slice(0,7);save();renderCal()}});
+$("calModes").addEventListener("click",e=>{const b=e.target.closest("[data-cm]");if(b){S.calMode=b.dataset.cm;save();renderCal()}});
+$("cal").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const it=e.target.closest(".citem");if(it){S.cur=it.dataset.id;show("assess");return}const day=e.target.closest(".mday");if(day){e.preventDefault();S.calSel=day.dataset.day;save();renderCal();const n=document.querySelector(`.mday[data-day="${day.dataset.day}"]`);if(n)n.focus()}}});
 $("copyReg").addEventListener("click",async()=>{
   const q=$("q").value.toLowerCase(),fs=$("fstage").value,fr=$("frec").value,fk=$("fkind").value;
   const rows=S.opps.filter(o=>{const c=calc(o);return(!q||[o.title,o.country,o.client,o.donor].join(" ").toLowerCase().includes(q))&&(!fs||o.stage===fs)&&(!fr||c.rec===fr)&&(!fk||(o.kind||"Tender")===fk)});
