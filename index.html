@@ -243,7 +243,7 @@ function matchRefs(o){
     if(fm.includes(r.funder)||r.funder===o.donor){s+=2;why.push("same funder")}
     if(["Lead","Consortium lead","Sole contractor"].includes(r.role)){s+=1;why.push("SKAT led")}
     if(r.end&&+r.end<yr-10){s-=1;why.push("older than 10 years")}
-    return {r,s,why}}).filter(m=>m.s>=3).sort((a,b)=>b.s-a.s).slice(0,5);
+    return {r,s,why,th:r.theme===o.theme||r.theme2===o.theme}}).filter(m=>m.th&&m.s>=3).sort((a,b)=>b.s-a.s).slice(0,5);
 }
 function matchExps(o){
   return S.exps.map(e=>{let s=0;const why=[];const th=e.themes||[];
@@ -251,7 +251,7 @@ function matchExps(o){
     if(e.region===o.country||listHas(e.other,o.country)){s+=2;why.push("same country")}else if(inWB6(o.country)&&(inWB6(e.region)||WB6.some(c=>listHas(e.other,c)))){s+=1;why.push("Western Balkans")}
     if(e.avail==="Available"){s+=1;why.push("available")}else if(e.avail==="Committed"){s-=2;why.push("committed")}
     if(e.exp==="15+ years")s+=1;
-    return {e,s,why}}).filter(m=>m.s>=3).sort((a,b)=>b.s-a.s).slice(0,5);
+    return {e,s,why,th:(e.themes||[]).includes(o.theme)}}).filter(m=>m.th&&m.s>=3).sort((a,b)=>b.s-a.s).slice(0,5);
 }
 function suggest(o){
   const mr=matchRefs(o),me=matchExps(o),strong=mr.filter(m=>m.s>=5).length;
