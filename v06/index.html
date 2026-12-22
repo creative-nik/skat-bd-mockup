@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKAT BD Intelligence System v0.6</title>
+<meta name="claude:search" content="Version 0.6, with lead import, outcome tracking, a learning view, a partner list and a deadline calendar. A clickable mockup of a business-development tool for a consulting firm: an opportunity register, a screening and bid/no-bid assessment screen with live scoring, a generated decision note, a reference and expert database that can be filled by importing Excel templates in the browser, automatic reference and expert matching, and adjustable scoring settings. It looks like a navy and teal web app with tabs and tables, similar to a tender pipeline or CRM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f9,#0b1a26);--card:light-dark(#fff,#122636);--ink:light-dark(#10283a,#e6eef3);--mut:light-dark(#5a6f80,#93a8b8);--line:light-dark(#dbe4ea,#21394b);--navy:#0f3d5c;--teal:#14968a;--go:light-dark(#d7f2e3,#123d2b);--go-i:light-dark(#0f6b3f,#7fe0ad);--cg:light-dark(#fdefc8,#3d3110);--cg-i:light-dark(#8a5a00,#f5cd6b);--ng:light-dark(#fbdada,#43181b);--ng-i:light-dark(#a02222,#ff9a9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:18px}
+header h1{font-size:clamp(22px,3.4vw,32px)}
+header p{margin:0;color:#b9d3e2;font-size:14px;flex:1 1 260px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:12px;width:100%}
+nav button{background:none;border:0;color:#cfe2ec;padding:12px 16px;border-radius:8px 8px 0 0;min-height:44px;white-space:nowrap;font-weight:500}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+.sample{font-size:13px;color:var(--mut);margin:14px 0 0}
+</style>
+<header>
+  <div class="wrap">
+    <h1>SKAT BD Intelligence System</h1>
+    <p>Opportunity scouting and bid/no-bid decision support · Western Balkans (WB6) pilot · Mockup v0.6 · Scoring model v0.4</p>
+    <nav id="nav">
+      <button data-v="register" aria-current="true">Opportunity register</button>
+      <button data-v="assess">Assessment</button>
+      <button data-v="calendar">Calendar</button>
+      <button data-v="db">References, experts &amp; partners</button>
+      <button data-v="strategy">Strategy</button>
+      <button data-v="monitor">Monitoring</button>
+      <button data-v="learning">Learning</button>
+      <button data-v="settings">Settings</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:20px 0 48px}main.wrap{padding-top:20px;padding-bottom:48px}
+.view[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi b{display:block;font:700 34px/1 "Inter Tight",sans-serif;margin-top:6px}
+.kpi span{color:var(--mut);font-size:13px}
+.kpi.t b{color:var(--teal)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bar input,.bar select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:44px}
+.bar input{flex:1 1 220px}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:light-dark(#eef5f8,#17304280)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.GO{background:var(--go);color:var(--go-i)}.CG{background:var(--cg);color:var(--cg-i)}.NG{background:var(--ng);color:var(--ng-i)}.PEND{background:var(--line);color:var(--mut)}
+.mut{color:var(--mut);font-size:13px}
+.src{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;margin-left:4px;vertical-align:1px}.sd{background:light-dark(#dcecf5,#16324a);color:light-dark(#0f3d5c,#a9d2ec)}.sm{background:var(--line);color:var(--mut)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}.charts h4{margin:0 0 8px;font-size:14px}.cbar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:13px;margin:4px 0}.cbar i{display:block;height:12px;border-radius:3px;background:var(--teal)}
+.auto{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;margin-left:4px;background:light-dark(#e3f4f1,#123d35);color:light-dark(#0d5e56,#8fe0d3)}.edited{background:var(--cg);color:var(--cg-i)}.linkb{background:none;border:0;color:var(--teal);font-size:12px;padding:0 4px;min-height:auto;text-decoration:underline}
+.week{margin-bottom:14px}.week h3{font-size:16px;margin-bottom:8px}.citem{display:grid;grid-template-columns:7.5em auto minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.citem:hover{background:light-dark(#eef5f8,#17304280)}.DL{background:var(--ng);color:var(--ng-i)}.DD{background:var(--cg);color:var(--cg-i)}.chk{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14px}.chk input{width:20px;height:20px}
+.OD{background:var(--ng);color:var(--ng-i)}.OK{background:var(--go);color:var(--go-i)}
+.sug{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.TR{background:light-dark(#e6e0f5,#2c2544);color:light-dark(#4b3a8a,#c9bdf5)}.SIG{background:light-dark(#e6e0f5,#2c2544);color:light-dark(#4b3a8a,#c9bdf5)}.TEN{background:light-dark(#dcecf5,#16324a);color:light-dark(#0f3d5c,#a9d2ec)}
+.RL{background:var(--go);color:var(--go-i)}.RM{background:var(--cg);color:var(--cg-i)}.RH{background:var(--ng);color:var(--ng-i)}.RN{background:var(--line);color:var(--mut)}
+</style>
+<main class="wrap">
+
+<section class="view" id="v-register">
+  <div class="kpis" id="kpis"></div>
+  <div class="card" style="margin-bottom:16px"><h3>Pipeline overview</h3><div class="charts" id="charts"></div></div>
+  <div class="card">
+    <div class="bar">
+      <input id="q" type="search" placeholder="Search title, country, client, donor">
+      <select id="fkind"><option value="">Tenders and signals</option><option>Tender</option><option>Signal</option></select>
+      <select id="fstage"><option value="">All stages</option><option>New</option><option>Screened out</option><option>In analysis</option><option>Decided</option></select>
+      <select id="frec"><option value="">All recommendations</option><option value="GO">GO</option><option value="CG">CONDITIONAL GO</option><option value="NG">NO-GO</option><option value="TR">TRACK (signals)</option></select>
+      <button class="btn" id="addBtn">Add lead</button>
+      <label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">Import leads (Excel)<input id="impLeads" type="file" accept=".xlsx" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+      <button class="btn ghost" id="copyReg">Copy register as table</button>
+    </div>
+    <div id="regStatus" class="mut"></div>
+    <div class="scroll"><table class="stack" id="reg"></table></div>
+    <p class="sample">Sample data for demonstration only: opportunities, references and experts are fictional. Screening scores, procurement route, eligibility risk, partner need and next action are filled in automatically from the Strategy tab and can be overwritten.</p>
+  </div>
+  <dialog id="cpDlg" class="card"><h3>Copy the register</h3><p class="mut">Copying was blocked here. Select all the text below (Ctrl+A) and copy it (Ctrl+C), then paste into Excel.</p><textarea id="cpTxt" rows="12" style="width:100%;font:13px monospace"></textarea><div class="bar" style="margin-top:10px"><button class="btn" id="cpClose">Close</button></div></dialog>
+  <dialog id="dlg" class="card">
+    <form id="addForm" method="dialog">
+      <h3>Add a lead</h3>
+      <label class="mut" style="display:grid;gap:4px;margin-top:10px">Paste a tender notice or pipeline text (optional)<textarea id="qtext" rows="5" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:inherit;font-size:14px"></textarea></label>
+      <div class="bar" style="margin:8px 0 0"><button type="button" class="btn ghost" id="qsuggest">Suggest fields from text</button></div>
+      <div id="qresult" class="mut"></div>
+      <div class="form">
+        <label>Title<input name="title" required></label>
+        <label>Country<select name="country" required></select></label>
+        <label>Client<input name="client"></label>
+        <label>Donor<select name="donor"></select></label>
+        <label>Theme<select name="theme"></select></label>
+        <label>Service layer<select name="layer"></select></label>
+        <label>Type<select name="kind"><option>Tender</option><option>Signal</option></select></label>
+        <label>Procurement route<select name="route"><option value="">Automatic (from funder)</option></select></label>
+        <label>Contracting authority<input name="authority"></label>
+        <label>Deadline / expected date<input name="deadline" type="date" required></label>
+        <label>Estimated value (EUR)<input name="value" type="number" min="0" step="10000"></label>
+      </div>
+      <div class="bar" style="margin-top:14px"><button class="btn" value="ok">Save lead</button><button class="btn ghost" value="cancel" formnovalidate>Cancel</button></div>
+    </form>
+  </dialog>
+</section>
+
+<style>
+dialog{max-width:560px;width:calc(100% - 32px);color:var(--ink)}dialog::backdrop{background:#0008}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.form input,.form select{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+.ahead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.ahead h2{font-size:clamp(22px,3vw,30px);flex:1 1 400px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.card h3{font-size:18px;margin-bottom:10px}
+.verdict{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:18px;border-radius:12px;margin-bottom:16px}
+.verdict b{font:700 clamp(26px,4vw,40px)/1 "Inter Tight",sans-serif}
+.verdict div{flex:1 1 220px}
+.verdict .big{font:700 40px/1 "Inter Tight",sans-serif}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row select{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--teal)}
+.note{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:14px;max-height:420px;overflow:auto}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}dt{color:var(--mut);font-size:13px}dd{margin:0}
+</style>
+<section class="view" id="v-assess" hidden>
+  <div class="ahead">
+    <h2 id="aTitle"></h2>
+    <label class="mut">Opportunity<br><select id="pick" style="border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);min-height:44px"></select></label>
+  </div>
+  <div class="verdict" id="verdict"></div>
+  <div class="grid">
+    <div class="card"><h3>Tender summary</h3><dl id="summary"></dl></div>
+    <div class="card"><h3>Tracking</h3><div id="track"></div></div>
+    <div class="card"><h3>Pass 1 · Screening <span class="mut" id="p1tot"></span></h3><div id="p1"></div></div>
+    <div class="card"><h3>Pass 2 · Knock-out criteria</h3><div id="ko"></div></div>
+    <div class="card"><h3>Pass 2 · Weighted score <span class="mut" id="wtot"></span></h3><div id="ws"></div><h3 style="margin-top:14px">Risk flags</h3><div id="risks"></div></div>
+    <div class="card"><h3>Matching references, experts and partners</h3><div id="match"></div></div>
+    <div class="card"><h3>Management decision</h3>
+      <p class="mut">The tool recommends; SKAT management decides. Record the decision and the reason.</p>
+      <div class="row"><span>Decision</span><select id="mdec"><option>Pending</option><option>GO</option><option>CONDITIONAL GO</option><option>NO-GO</option></select></div>
+      <label class="mut" style="display:grid;gap:4px;margin-top:10px">Reason / override note<input id="mreason" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px"></label>
+      <h3 style="margin-top:16px">Outcome</h3>
+      <div class="row"><span>Result of the bid</span><select id="mout"><option>Not yet</option><option>Submitted</option><option>Won</option><option>Lost</option><option>Withdrawn</option><option>Not submitted</option></select></div>
+      <label class="mut" style="display:grid;gap:4px;margin-top:10px">Outcome reason / lesson<input id="moutr" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px"></label>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="ahead" style="margin-bottom:8px"><h3>Bid/no-bid note</h3><button class="btn" id="copyNote">Copy note</button></div>
+    <div class="note" id="note"></div>
+  </div>
+</section>
+
+<section class="view" id="v-db" hidden>
+  <div class="card" style="margin-bottom:16px">
+    <h3>Import SKAT data</h3>
+    <p class="mut" style="margin:0 0 10px">Load the filled templates "SKAT reference list", "SKAT anonymised expert profiles" and "SKAT partner list" (.xlsx). Files are read in this browser only: nothing is uploaded, and the data stays on this device until you clear it.</p>
+    <div class="bar"><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Choose Excel files<input id="imp" type="file" accept=".xlsx" multiple style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="btn ghost" id="clearData">Clear imported data and restore samples</button></div>
+    <div id="impStatus" class="mut"></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><div class="ahead" style="margin-bottom:8px"><h3>References <span class="mut" id="refSrc"></span></h3><button class="btn ghost" data-add="refs">Add reference</button></div><div class="scroll"><table class="stack" id="refT"></table></div></div>
+  <div class="card" style="margin-bottom:16px"><div class="ahead" style="margin-bottom:8px"><h3>Anonymised expert profiles <span class="mut" id="expSrc"></span></h3><button class="btn ghost" data-add="exps">Add expert</button></div><div class="scroll"><table class="stack" id="expT"></table></div></div>
+  <div class="card"><div class="ahead" style="margin-bottom:8px"><h3>Partners <span class="mut" id="parSrc"></span></h3><button class="btn ghost" data-add="partners">Add partner</button></div><div class="scroll"><table class="stack" id="parT"></table></div></div>
+  <dialog id="edDlg" class="card"><form id="edForm" method="dialog"><h3 id="edTitle"></h3><div class="form" id="edFields"></div><div class="bar" style="margin-top:14px"><button class="btn" value="ok">Save</button><button class="btn ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
+
+  <p class="sample">Expert codes only: names and full CVs stay at SKAT and are looked up through SKAT's private name key when a bid goes ahead.</p>
+</section>
+
+<section class="view" id="v-calendar" hidden>
+  <div class="card" style="margin-bottom:16px"><h3>Next 8 weeks</h3><p class="mut" style="margin:0">Tender deadlines, bid/no-bid decision dates (10 days before each deadline) and expected dates of pipeline signals, for leads that passed screening. Click an item to open it.</p><div id="calSum" style="margin-top:10px"></div></div>
+  <div id="cal"></div>
+</section>
+
+<section class="view" id="v-learning" hidden>
+  <div class="kpis" id="lkpis"></div>
+  <div class="grid">
+    <div class="card"><h3>Win rate by funder</h3><div class="scroll"><table class="stack" id="lFunder"></table></div></div>
+    <div class="card"><h3>Win rate by country</h3><div class="scroll"><table class="stack" id="lCountry"></table></div></div>
+    <div class="card"><h3>Win rate by theme</h3><div class="scroll"><table class="stack" id="lTheme"></table></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Tool recommendation vs management decision</h3><p class="mut" style="margin:0 0 10px">The recommendation is recorded at the moment the decision is taken. Overrides show where SKAT's judgement differed from the tool; they are the main input for adjusting weights.</p><div id="lAgree"></div><div class="scroll"><table class="stack" id="lOver"></table></div></div>
+  <div class="card" style="margin-top:16px"><h3>Lessons recorded</h3><div class="scroll"><table class="stack" id="lLess"></table></div></div>
+  <p class="sample">Includes 7 fictional past leads (OP-2026-001 to 007) so that the learning view has data to show.</p>
+</section>
+
+<section class="view" id="v-strategy" hidden>
+  <div class="card" style="margin-bottom:16px"><h3>SKAT strategy used for screening</h3><p class="mut" style="margin:0">From SKAT_Strategy v0.4. Change any priority to see how every lead is re-scored at once. Changes are kept in this browser only; agreed changes go into the strategy file with a version note.</p><div class="bar" style="margin-top:10px"><button class="btn ghost" id="stratReset">Reset to SKAT_Strategy v0.4</button><span id="stratMsg" class="mut"></span></div></div>
+  <div class="grid">
+    <div class="card"><h3>Theme priorities <span class="mut">(strategic fit, 0–3)</span></h3><div id="sThemes"></div></div>
+    <div class="card"><h3>Country priorities <span class="mut">(geography fit, 0–3)</span></h3><div id="sCountries"></div><h3 style="margin-top:16px">Service-layer fit <span class="mut">(0–3)</span></h3><div id="sLayers"></div></div>
+    <div class="card"><h3>Contract parameters</h3><div id="sParams"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Funders: group, default procurement route and eligibility risk</h3><div class="scroll"><table class="stack" id="sFunders"></table></div></div>
+</section>
+
+<section class="view" id="v-monitor" hidden>
+  <div class="card" style="margin-bottom:16px"><h3>Monitoring routine</h3><p class="mut" style="margin:0">Weekly tender watch and monthly pipeline watch, from SKAT_Strategy section 8. Open each source, add what you find with "Add lead", then mark it as checked. Overdue sources are flagged.</p><div id="monSum" style="margin-top:10px"></div></div>
+  <div class="card"><div class="scroll"><table class="stack" id="monT"></table></div></div>
+  <p class="sample">Next steps: a weekly scheduled scan that prepares leads automatically, and portal email alerts to a SKAT mailbox.</p>
+</section>
+
+<section class="view" id="v-settings" hidden>
+  <div class="grid">
+    <div class="card"><h3>Weights (must total 100%) <span class="mut" id="wsum"></span></h3><div id="wset"></div></div>
+    <div class="card"><h3>Thresholds</h3><div id="tset"></div></div>
+  </div>
+  <div class="bar" style="margin-top:16px"><button class="btn ghost" id="reset">Reset settings, opportunities and data to samples</button></div>
+  <p class="mut">Changes are kept in this browser only and apply to all assessments at once. Agreed changes go into SKAT_Scoring_Model with a version note.</p>
+</section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const THEMES={"T-WASH":"WASH","T-IWRM":"IWRM / water security","T-WGOV":"Water governance","T-ENCL":"Climate adaptation & green transition","T-GOV":"Municipal services & governance","T-PREP":"Project preparation & PMU/PIU support","T-UTIL":"Utility performance & investment readiness","T-EERC":"Energy efficiency & resilient cities","T-EUAP":"EU approximation (Ch. 27)","T-KM":"Regional cooperation & learning","T-SWM":"Solid waste","T-BUILD":"Building & settlements"};
+const THPRI={"T-WASH":3,"T-IWRM":3,"T-WGOV":3,"T-ENCL":3,"T-GOV":3,"T-PREP":3,"T-UTIL":2,"T-EERC":2,"T-EUAP":2,"T-KM":2,"T-SWM":2,"T-BUILD":1};
+const LAYERS={"S-INV":"Services around an investment","S-IMPL":"Project implementation","S-CONS":"Consultancy","S-BACK":"Backstopping","S-FIL":"Facilitation & training","S-ME":"M&E / reviews","S-DES":"Design & supervision (partner only)","S-EXCL":"Works / design-build / supply"};
+const DONORS=["SDC","SECO","EU","World Bank","WBIF / EIB / EBRD","KfW","GIZ","ADA / Sida","UN agencies","ADB / AfDB","National / utility","WBF / Interreg / other"];
+const P1N=["Strategic fit","Geography fit","Service-layer relevance","Likely buyer","Eligibility basics","Timing / value"];
+const KO=[["K1","Legal / nationality eligibility"],["K2","Financial thresholds"],["K3","Mandatory similar assignments"],["K4","Mandatory key experts"],["K5","Conflict of interest"]];
+const KOS={pass:"Met",partner:"Gap – partner can close",fail:"Fail"};
+const WN=["Reference match","Key experts available","Client relationship & competition","Strategic value","Financial attractiveness","Bid effort vs win probability","Risk"];
+const DEF={w:[25,20,15,15,10,10,5],p1:12,go:3.8,cg:3.0,minVal:100000,turn:0};
+const REFS=[
+ {id:"R-001",title:"Rural water supply and sanitation, phase II",country:"Moldova",other:"",funder:"SDC",clientType:"Ministry / national agency",client:"client withheld",theme:"T-WASH",theme2:"T-WGOV",service:"S-IMPL",role:"Lead",partners:"",start:2019,end:2023,status:"Completed",band:"EUR 2–5m",outputs:"Rural water schemes; operator capacity building"},
+ {id:"R-002",title:"Groundwater management and protection programme",country:"North Macedonia",other:"",funder:"SDC",clientType:"Ministry / national agency",client:"Ministry of Environment",theme:"T-IWRM",theme2:"T-WGOV",service:"S-IMPL",role:"Lead",partners:"",start:2020,end:2025,status:"Completed",band:"EUR 2–5m",outputs:"Groundwater monitoring; protection zones; institutional support"},
+ {id:"R-003",title:"Municipal water utility performance improvement",country:"Kosovo",other:"",funder:"SDC",clientType:"Water utility",client:"client withheld",theme:"T-UTIL",theme2:"T-WGOV",service:"S-IMPL",role:"Consortium lead",partners:"Local engineering firm",start:2018,end:2022,status:"Completed",band:"EUR 2–5m",outputs:"Utility performance plans; non-revenue water reduction"},
+ {id:"R-004",title:"Thematic backstopping, water network",country:"Global / multi-region",other:"",funder:"SDC",clientType:"Donor / embassy",client:"SDC",theme:"T-KM",theme2:"T-WGOV",service:"S-BACK",role:"Lead",partners:"",start:2021,end:2025,status:"Completed",band:"EUR 0.5–2m",outputs:"Network facilitation; thematic studies; learning events"},
+ {id:"R-005",title:"River basin management plan support",country:"Albania",other:"",funder:"EU (IPA / NEAR / other)",clientType:"Ministry / national agency",client:"client withheld",theme:"T-IWRM",theme2:"T-EUAP",service:"S-CONS",role:"Consortium partner",partners:"EU-based lead firm",start:2017,end:2019,status:"Completed",band:"EUR 0.5–2m",outputs:"Basin plan inputs; stakeholder consultation"},
+ {id:"R-006",title:"Local public services and decentralisation",country:"Moldova",other:"",funder:"SDC",clientType:"Ministry / national agency",client:"client withheld",theme:"T-GOV",theme2:"T-WASH",service:"S-IMPL",role:"Consortium lead",partners:"Local NGO",start:2016,end:2022,status:"Completed",band:"Above EUR 5m",outputs:"Inter-municipal services; regional development"},
+ {id:"R-007",title:"Climate-resilient small-town water supply study",country:"South Caucasus / Central Asia",other:"",funder:"SECO",clientType:"Water utility",client:"client withheld",theme:"T-ENCL",theme2:"T-WASH",service:"S-CONS",role:"Lead",partners:"",start:2022,end:2023,status:"Completed",band:"Below EUR 0.5m",outputs:"Climate risk assessment; investment options"},
+ {id:"R-008",title:"Regional solid waste feasibility study",country:"Serbia",other:"",funder:"KfW",clientType:"Municipality",client:"client withheld",theme:"T-SWM",theme2:"T-PREP",service:"S-INV",role:"Subcontractor",partners:"German engineering firm",start:2021,end:2021,status:"Completed",band:"Below EUR 0.5m",outputs:"Feasibility inputs; stakeholder engagement"},
+ {id:"R-009",title:"Project preparation support for municipal wastewater",country:"Regional WB6",other:"Montenegro, Albania",funder:"WBIF",clientType:"IFI / bank",client:"client withheld",theme:"T-PREP",theme2:"T-WASH",service:"S-INV",role:"Consortium partner",partners:"Engineering lead firm",start:2020,end:2022,status:"Completed",band:"EUR 0.5–2m",outputs:"Institutional and E&S inputs to feasibility studies"}];
+const EXPS=[
+ {id:"E-01",profile:"Team leader / project manager",profile2:"Water governance / policy",staff:"Internal staff",exp:"15+ years",origin:"International",langs:"English, German, French",region:"Regional WB6",other:"Moldova, Ukraine",themes:["T-WGOV","T-UTIL","T-WASH"],role:"Team leader",funders:"SDC, SECO, World Bank",avail:"Partly available",notes:""},
+ {id:"E-02",profile:"Hydrogeologist / water resources",profile2:"",staff:"Associate",exp:"15+ years",origin:"National / regional",langs:"English, Macedonian, Albanian",region:"North Macedonia",other:"Albania",themes:["T-IWRM","T-WASH",""],role:"Key expert",funders:"SDC, EU",avail:"Available",notes:""},
+ {id:"E-03",profile:"Water supply & sanitation engineer",profile2:"",staff:"Internal staff",exp:"10–15 years",origin:"International",langs:"English, Romanian, Russian",region:"Moldova",other:"Ukraine",themes:["T-WASH","T-UTIL",""],role:"Key expert",funders:"SDC, World Bank",avail:"Available",notes:""},
+ {id:"E-04",profile:"Local governance / decentralisation",profile2:"",staff:"Associate",exp:"15+ years",origin:"National / regional",langs:"English, Serbian",region:"Regional WB6",other:"Kosovo, Serbia",themes:["T-GOV","T-KM",""],role:"Team leader",funders:"SDC, UNDP",avail:"Available",notes:""},
+ {id:"E-05",profile:"Climate adaptation / environment",profile2:"",staff:"Internal staff",exp:"10–15 years",origin:"International",langs:"English, French",region:"South Caucasus / Central Asia",other:"Sub-Saharan Africa",themes:["T-ENCL","T-WASH",""],role:"Key expert",funders:"SECO, GIZ",avail:"Committed",notes:""},
+ {id:"E-06",profile:"Capacity development / training / facilitation",profile2:"",staff:"Internal staff",exp:"10–15 years",origin:"International",langs:"English, German",region:"Global / multi-region",other:"",themes:["T-KM","T-UTIL",""],role:"Key expert",funders:"SDC, GIZ",avail:"Available",notes:""},
+ {id:"E-07",profile:"Utility performance / NRW specialist",profile2:"Municipal finance / investment readiness",staff:"Associate",exp:"10–15 years",origin:"National / regional",langs:"English, Bosnian",region:"Bosnia and Herzegovina",other:"Serbia, Montenegro",themes:["T-UTIL","T-PREP","T-WASH"],role:"Key expert",funders:"KfW, World Bank",avail:"Available",notes:""}];
+const STRAT0={
+ themes:{"T-WASH":3,"T-IWRM":3,"T-WGOV":3,"T-ENCL":3,"T-GOV":3,"T-PREP":3,"T-UTIL":2,"T-EERC":2,"T-EUAP":2,"T-KM":2,"T-SWM":2,"T-BUILD":1},
+ countries:{"Kosovo":3,"North Macedonia":3,"Albania":2,"Serbia":2,"Regional WB6":2,"Bosnia and Herzegovina":1,"Montenegro":1},
+ layers:{"S-INV":3,"S-IMPL":3,"S-CONS":3,"S-BACK":3,"S-FIL":3,"S-ME":2,"S-DES":1,"S-EXCL":0},
+ funders:{"EU":{group:"A – Investment pipeline driver",route:"Donor-managed (EU/PRAG)",elig:"High"},"WBIF / EIB / EBRD":{group:"A – Investment pipeline driver",route:"IFI-managed",elig:"Medium"},"World Bank":{group:"A – Investment pipeline driver",route:"Borrower / PIU-led",elig:"Low"},"KfW":{group:"A – Investment pipeline driver",route:"Borrower / PIU-led",elig:"Low"},"National / utility":{group:"A – via the financier",route:"Borrower / PIU-led",elig:"Medium"},"GIZ":{group:"B – Technical cooperation",route:"Donor-managed (GIZ)",elig:"Medium"},"ADA / Sida":{group:"B – Technical cooperation",route:"Partner-managed (other)",elig:"Low"},"SDC":{group:"B – Technical cooperation",route:"Donor-managed",elig:"Low"},"SECO":{group:"B – Technical cooperation",route:"Donor-managed",elig:"Low"},"UN agencies":{group:"B – Technical cooperation",route:"Partner-managed (UNDP)",elig:"Low"},"WBF / Interreg / other":{group:"C – Complementary (partners, visibility)",route:"Grant / call for proposals",elig:"High"},"ADB / AfDB":{group:"Outside WB6 pilot",route:"IFI-managed",elig:"Low"}},
+ minVal:100000,prefMin:500000,prefMax:5000000};
+const POS={"T-WASH":"water as economic infrastructure, utility service performance, bankable projects","T-IWRM":"water security, climate-resilient infrastructure, investment preparation","T-WGOV":"regulatory approximation, utility and SOE governance","T-GOV":"municipal finance, investment readiness, municipal project preparation","T-ENCL":"green transition, resilient cities, climate-resilient infrastructure","T-UTIL":"utility performance, investment readiness, bankable projects","T-PREP":"bankable project pipelines, PMU/PIU capacity, implementation quality","T-EERC":"green transition, energy-efficient municipal services (with partners)","T-EUAP":"EU approximation, practical implementation of Chapter 27","T-KM":"practical sustainability: institutions, ownership, post-project continuation","T-SWM":"circular economy, EU-aligned waste services","T-BUILD":"resilient settlements (partner-led)"};
+const MON=[
+ ["ted","TED – EU tenders","Weekly","EU service tenders and notices","https://ted.europa.eu"],
+ ["euft","EU Funding & Tenders portal","Weekly","EU calls and tenders","https://ec.europa.eu/info/funding-tenders/opportunities/portal/"],
+ ["ecepp","EBRD ECEPP","Weekly","EBRD client procurement notices (registration needed)","https://ecepp.ebrd.com"],
+ ["wbp","World Bank procurement notices","Weekly","Borrower-led consultancy notices","https://projects.worldbank.org/en/projects-operations/procurement"],
+ ["gtai","KfW-financed tenders (GTAI)","Weekly","Notices for KfW-financed projects","https://www.gtai.de"],
+ ["giz","GIZ tenders","Weekly","GIZ service tenders and country-office calls","https://www.giz.de"],
+ ["simap","simap.ch","Weekly","SECO and Swiss federal mandates","https://www.simap.ch"],
+ ["ungm","UNGM","Weekly","UN procurement notices (registration needed)","https://www.ungm.org"],
+ ["unops","UNOPS eSourcing","Weekly","UNOPS tenders (UNGM account needed)","https://esourcing.unops.org"],
+ ["undpq","UNDP procurement (Quantum)","Weekly","UNDP country-office tenders","https://www.undp.org"],
+ ["nat","National e-procurement portals (WB6)","Weekly","Ministries, utilities, PIUs – list to agree with SKAT",""],
+ ["wbif","WBIF project pipeline","Monthly","Upcoming investments and project preparation","https://www.wbif.eu"],
+ ["eib","EIB projects","Monthly","Approved and pipeline projects","https://www.eib.org"],
+ ["ebrd","EBRD project summaries","Monthly","New EBRD projects in WB6","https://www.ebrd.com"],
+ ["wbproj","World Bank projects","Monthly","New and pipeline projects, procurement plans","https://projects.worldbank.org"],
+ ["undpp","UNDP and GIZ programme pages","Monthly","New programmes in WB6","https://www.undp.org"],
+ ["swiss","SDC / SECO cooperation pages","Monthly","Swiss programmes and transition signals","https://www.seco-cooperation.admin.ch"]];
+const WB6=["Albania","Bosnia and Herzegovina","Kosovo","Montenegro","North Macedonia","Serbia","Regional WB6"];
+const FMAP={"SDC":["SDC"],"SECO":["SECO"],"EU":["EU (IPA / NEAR / other)","EU"],"World Bank":["World Bank"],"WBIF / EIB / EBRD":["WBIF","EIB","EBRD"],"KfW":["KfW"],"GIZ":["GIZ"],"ADA / Sida":["Sida","ADA","Other bilateral"],"UN agencies":["UNDP","UNOPS / other UN"],"National / utility":["National government / utility"],"WBF / Interreg / other":["WBF / Interreg / other"],"ADB / AfDB":[]};
+const SAMPLE=[
+ {id:"OP-2026-014",kind:"Tender",title:"Technical assistance for water utility reform",country:"North Macedonia",client:"Ministry of Environment",donor:"SDC",theme:"T-WGOV",layer:"S-IMPL",deadline:"2027-02-10",value:3200000,stage:"In analysis",route:"Donor-managed",authority:"Swiss Embassy, Skopje",elig:"Low",partner:"Local partner for municipal outreach",next:"Draft technical concept by 15 Jan",p1:[3,3,3,3,3,3],ko:["pass","pass","pass","pass","pass"],w:[5,4,4,4,4,3,4],refs:["R-003","R-002","R-001"],exps:["E-01","E-02"],dec:"Pending"},
+ {id:"OP-2026-015",kind:"Tender",title:"River basin management plan for the Drin basin",country:"Albania",client:"National Water Agency",donor:"EU",theme:"T-IWRM",layer:"S-CONS",deadline:"2027-01-28",value:1800000,stage:"In analysis",route:"Donor-managed (EU/PRAG)",authority:"EU Delegation to Albania",elig:"High",partner:"EU-established lead partner required",next:"Identify eligible lead partner this week",p1:[3,2,3,1,2,3],ko:["partner","pass","pass","pass","pass"],w:[4,3,2,4,3,3,4],refs:["R-005","R-002"],exps:["E-02"],dec:"Pending"},
+ {id:"OP-2026-016",kind:"Tender",title:"Rural sanitation scale-up programme",country:"Kosovo",client:"Ministry of Environment and Spatial Planning",donor:"World Bank",theme:"T-WASH",layer:"S-IMPL",deadline:"2027-02-20",value:4500000,stage:"In analysis",route:"Borrower / PIU-led",authority:"Project Implementation Unit",elig:"Low",partner:"Local engineering firm for design inputs",next:"Request RFP documents from the PIU",p1:[3,3,3,2,2,3],ko:["pass","partner","pass","pass","pass"],w:[4,4,3,4,4,2,3],refs:["R-001","R-006"],exps:["E-03"],dec:"Pending"},
+ {id:"OP-2026-017",kind:"Tender",title:"Construction of wastewater treatment plant",country:"Serbia",client:"City water utility",donor:"KfW",theme:"T-WASH",layer:"S-EXCL",deadline:"2027-01-15",value:12000000,stage:"Screened out",route:"Borrower / PIU-led",authority:"City water utility (project executing agency)",elig:"Medium",partner:"Engineering prime would be needed",next:"None – works contract, not SKAT's market",p1:[2,2,0,1,1,2],ko:["pass","fail","partner","partner","pass"],w:[2,2,2,2,2,1,3],refs:[],exps:[],dec:"NO-GO"},
+ {id:"OP-2026-018",kind:"Signal",title:"Climate adaptation of coastal water systems",country:"Montenegro",client:"Ministry of Ecology",donor:"UN agencies",theme:"T-ENCL",layer:"S-CONS",deadline:"2027-05-31",value:900000,stage:"New",route:"Partner-managed (UNDP)",authority:"UNDP country office",elig:"Low",partner:"Local CSO or university",next:"Contact UNDP project team",p1:[2,1,3,1,2,3],ko:["pass","pass","partner","pass","pass"],w:[3,3,2,4,3,3,2],refs:["R-007"],exps:["E-05"],dec:"Pending"},
+ {id:"OP-2026-019",kind:"Tender",title:"Backstopping mandate for decentralisation programme",country:"Kosovo",client:"Swiss Embassy",donor:"SDC",theme:"T-GOV",layer:"S-BACK",deadline:"2026-12-22",value:350000,stage:"Decided",route:"Donor-managed",authority:"Swiss Embassy, Pristina",elig:"Low",partner:"None",next:"Submit proposal by 22 Dec",p1:[3,3,3,3,3,1],ko:["pass","pass","pass","pass","pass"],w:[4,4,5,3,3,4,5],refs:["R-006","R-004"],exps:["E-04","E-06"],dec:"GO"},
+ {id:"OP-2026-020",kind:"Tender",title:"Training of utility staff in non-revenue water",country:"Bosnia and Herzegovina",client:"Utility association",donor:"GIZ",theme:"T-UTIL",layer:"S-FIL",deadline:"2027-01-30",value:250000,stage:"New",route:"Donor-managed (GIZ)",authority:"GIZ country office",elig:"Medium",partner:"Local training provider",next:"Check GIZ reference requirements",p1:[2,1,3,1,3,3],ko:["pass","pass","pass","pass","pass"],w:[3,3,2,3,2,4,2],refs:["R-004"],exps:["E-06"],dec:"Pending"},
+ {id:"OP-2026-021",kind:"Signal",title:"Regional wastewater programme – project preparation",country:"Regional WB6",client:"Several municipalities",donor:"WBIF / EIB / EBRD",theme:"T-PREP",layer:"S-INV",deadline:"2027-06-30",value:1500000,stage:"New",route:"IFI-managed",authority:"EIB (project preparation facility)",elig:"Medium",partner:"Engineering partner for feasibility studies",next:"Track WBIF pipeline monthly; approach likely primes",p1:[3,2,3,2,2,3],ko:["pass","partner","pass","pass","pass"],w:[4,3,3,4,3,3,3],refs:["R-005","R-003"],exps:["E-01"],dec:"Pending"}];
+const HIST=[
+ {id:"OP-2026-001",kind:"Tender",title:"Water sector benchmarking study",country:"North Macedonia",client:"Water regulator",donor:"SDC",theme:"T-WGOV",layer:"S-CONS",deadline:"2026-03-15",value:280000,stage:"Decided",authority:"Swiss Embassy, Skopje",ko:["pass","pass","pass","pass","pass"],w:[4,4,4,3,3,4,4],dec:"GO",recAt:"GO",outcome:"Won",outReason:"Strong SDC water governance references"},
+ {id:"OP-2026-002",kind:"Tender",title:"Municipal climate adaptation plans",country:"Montenegro",client:"Ministry of Ecology",donor:"UN agencies",theme:"T-ENCL",layer:"S-CONS",deadline:"2026-04-20",value:180000,stage:"Decided",authority:"UNDP country office",ko:["pass","pass","partner","pass","pass"],w:[3,3,3,4,3,3,4],dec:"GO",recAt:"CG",reason:"Strategic entry into Montenegro",outcome:"Lost",outReason:"Price – lower bid from a local firm"},
+ {id:"OP-2026-003",kind:"Tender",title:"Utility non-revenue water programme – technical assistance",country:"Serbia",client:"City water utility",donor:"KfW",theme:"T-UTIL",layer:"S-INV",deadline:"2026-05-30",value:1600000,stage:"Decided",authority:"Project executing agency",ko:["pass","partner","pass","pass","pass"],w:[4,4,3,4,4,3,3],dec:"CONDITIONAL GO",recAt:"CG",outcome:"Won",outReason:"Won with a German engineering partner"},
+ {id:"OP-2026-004",kind:"Tender",title:"EU water directives implementation support",country:"Albania",client:"Ministry of Tourism and Environment",donor:"EU",theme:"T-EUAP",layer:"S-CONS",deadline:"2026-06-10",value:900000,stage:"Decided",authority:"EU Delegation to Albania",ko:["partner","pass","pass","pass","pass"],w:[3,3,2,3,3,2,4],dec:"NO-GO",recAt:"NG",outcome:"Not submitted",outReason:"No eligible EU-established lead partner found in time"},
+ {id:"OP-2026-005",kind:"Tender",title:"Regional wastewater feasibility studies",country:"Regional WB6",client:"Several municipalities",donor:"WBIF / EIB / EBRD",theme:"T-PREP",layer:"S-INV",deadline:"2026-07-01",value:2100000,stage:"Decided",authority:"EIB",ko:["pass","partner","partner","pass","pass"],w:[3,3,3,4,3,2,3],dec:"CONDITIONAL GO",recAt:"CG",outcome:"Lost",outReason:"Weaker engineering references than the winning consortium"},
+ {id:"OP-2026-006",kind:"Tender",title:"Backstopping of a local governance programme",country:"Kosovo",client:"Swiss Embassy",donor:"SDC",theme:"T-GOV",layer:"S-BACK",deadline:"2026-09-15",value:400000,stage:"Decided",authority:"Swiss Embassy, Pristina",ko:["pass","pass","pass","pass","pass"],w:[5,4,5,3,3,4,5],dec:"GO",recAt:"GO",outcome:"Won",outReason:"Repeat client, strong team"},
+ {id:"OP-2026-007",kind:"Tender",title:"Rural water supply – design and supervision",country:"Bosnia and Herzegovina",client:"Ministry of Foreign Trade",donor:"World Bank",theme:"T-WASH",layer:"S-DES",deadline:"2026-10-05",value:3000000,stage:"Decided",authority:"Project Implementation Unit",ko:["pass","partner","pass","partner","pass"],w:[3,3,3,3,4,2,3],dec:"NO-GO",recAt:"CG",reason:"Engineering-heavy; no partner available",outcome:"Not submitted",outReason:"Override: tool said conditional, management declined"}];
+const PARTS=[
+ {id:"P-01",name:"Alpha Engineering (sample)",country:"Serbia",type:"Engineering firm",themes:["T-WASH","T-PREP"],funders:"KfW, EBRD, World Bank",eu:"Yes",coop:"Yes",notes:"Design and supervision, FIDIC"},
+ {id:"P-02",name:"Delta Consult EU (sample)",country:"Other Europe",type:"EU-established consultancy",themes:["T-IWRM","T-EUAP"],funders:"EU, EIB",eu:"Yes",coop:"Yes",notes:"Can lead EU/IPA tenders"},
+ {id:"P-03",name:"Vardar Local Consulting (sample)",country:"North Macedonia",type:"Local consultancy",themes:["T-GOV","T-UTIL"],funders:"SDC, UNDP",eu:"No",coop:"Yes",notes:"Municipal outreach, local experts"},
+ {id:"P-04",name:"Adriatic Environment NGO (sample)",country:"Montenegro",type:"NGO",themes:["T-ENCL","T-IWRM"],funders:"UNDP, EU",eu:"No",coop:"No",notes:"Climate adaptation, community work"},
+ {id:"P-05",name:"Kosova Water Experts (sample)",country:"Kosovo",type:"Local consultancy",themes:["T-WASH","T-UTIL"],funders:"SDC, World Bank",eu:"No",coop:"Yes",notes:"Utility support"},
+ {id:"P-06",name:"Tirana Technical University (sample)",country:"Albania",type:"University",themes:["T-IWRM","T-KM"],funders:"EU, SDC",eu:"No",coop:"No",notes:"Hydrology, training"},
+ {id:"P-07",name:"Bosna Energy Partners (sample)",country:"Bosnia and Herzegovina",type:"Specialist firm",themes:["T-EERC","T-UTIL"],funders:"KfW, GIZ",eu:"No",coop:"No",notes:"Energy efficiency"},
+ {id:"P-08",name:"Nordic Utility Finance (sample)",country:"Other Europe",type:"EU-established consultancy",themes:["T-UTIL","T-PREP"],funders:"World Bank, EBRD",eu:"Yes",coop:"No",notes:"Municipal finance, investment readiness"}];
+const RISKS=[["sec","Security situation"],["pol","Political or institutional instability"],["pay","Payment terms or client liquidity"],["cur","Currency exposure"],["lia","Liability or high penalties"],["stf","Key expert availability"],["cmp","Strong incumbent or competition"]];
+const L_COUNTRY=["Albania","Bosnia and Herzegovina","Kosovo","Montenegro","North Macedonia","Serbia","Regional WB6","Moldova","Ukraine","Other Europe","South Caucasus / Central Asia","Sub-Saharan Africa","Middle East / North Africa","South / South-East Asia","Latin America","Global / multi-region","Switzerland"];
+const L_FUNDER=["SDC","SECO","EU (IPA / NEAR / other)","WBIF","EIB","EBRD","World Bank","KfW","GIZ","Sida","ADA","Other bilateral","UNDP","UNOPS / other UN","WBF / Interreg / other","National government / utility","Private / foundation","Other"];
+const L_CLIENT=["Ministry / national agency","Water utility","Municipality","Donor / embassy","IFI / bank","UN agency","NGO / foundation","Private company","Other"];
+const L_ROLE=["Lead","Consortium lead","Consortium partner","Subcontractor","Sole contractor"];
+const L_BAND=["Below EUR 0.5m","EUR 0.5–2m","EUR 2–5m","Above EUR 5m","Not disclosed"];
+const L_PROFILE=["Team leader / project manager","Water supply & sanitation engineer","Hydrogeologist / water resources","Utility performance / NRW specialist","Water governance / policy","Municipal finance / investment readiness","Local governance / decentralisation","Climate adaptation / environment","Energy efficiency","Solid waste","E&S / safeguards","Procurement / PMU-PIU support","Capacity development / training / facilitation","Monitoring & evaluation","GIS / data / digital","Other"];
+const L_PTYPE=["Engineering firm","EU-established consultancy","Local consultancy","NGO","University","Specialist firm","Other"];
+const GROUP={"EU":"A – Investment pipeline driver","WBIF / EIB / EBRD":"A – Investment pipeline driver","World Bank":"A – Investment pipeline driver","KfW":"A – Investment pipeline driver","National / utility":"A – via the financier","GIZ":"B – Technical cooperation","ADA / Sida":"B – Technical cooperation","SDC":"B – Technical cooperation","SECO":"B – Technical cooperation","UN agencies":"B – Technical cooperation","WBF / Interreg / other":"C – Complementary (partners, visibility)","ADB / AfDB":"Outside WB6 pilot"};
+const ROUTES=["Donor-managed","Donor-managed (EU/PRAG)","Donor-managed (GIZ)","IFI-managed","Borrower / PIU-led","Partner-managed (UNDP)","Partner-managed (other)","Grant / call for proposals"];
+const ELIG={"EU":"High","WBF / Interreg / other":"High","WBIF / EIB / EBRD":"Medium","National / utility":"Medium","KfW":"Low","GIZ":"Medium","World Bank":"Low","SDC":"Low","SECO":"Low","ADA / Sida":"Low","UN agencies":"Low","ADB / AfDB":"Low"};
+const ELIGNOTE={"EU":"EU/IPA under PRAG: legal establishment can matter; SKAT Switzerland and its branches may not be eligible. Use an eligible consortium or subcontracting.","WBF / Interreg / other":"Mostly for WB6 non-profit or public bodies; SKAT acts as partner or service provider, not lead applicant.","WBIF / EIB / EBRD":"Generally open to all countries, but check who procures: EU-only financing or borrower rules can restrict.","National / utility":"Depends on national law and tender documents; check local registration.","KfW":"Generally open regardless of country of origin; procurement run by the project executing agency.","GIZ":"Tender-specific criteria rather than a nationality list; country-office calls may add local requirements.","World Bank":"Generally open to firms from all countries; procurement is usually borrower-led.","SDC":"SKAT Switzerland generally eligible under Swiss federal procurement rules.","SECO":"SKAT Switzerland generally eligible; mandates above CHF 230,000 on simap.ch.","ADA / Sida":"Sida procurement generally open; many funds flow through implementing partners.","UN agencies":"Generally open via UNGM / Quantum; grants may be limited to local entities.","ADB / AfDB":"Check the bank's procurement rules for the specific tender."};
+
+const KEY="skatbd.v6";
+let S;
+const load=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!S.opps)S={opps:structuredClone([...SAMPLE,...HIST]),cfg:structuredClone(DEF),cur:SAMPLE[0].id,view:"register"};if(!S.refs){S.refs=structuredClone(REFS);S.exps=structuredClone(EXPS);S.src={refs:"Sample data",exps:"Sample data"}}if(S.cfg.turn==null)S.cfg.turn=0;if(!S.strat)S.strat=structuredClone(STRAT0);if(!S.partners){S.partners=structuredClone(PARTS);S.src.partners="Sample data"}if(!S.mon)S.mon={};S.opps.forEach(o=>{if(!o.man)o.man={}})};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+load();
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const eur=v=>v?"EUR "+(v>=1e6?(v/1e6).toFixed(1)+"M":Math.round(v/1e3)+"k"):"NOT FOUND";
+const days=d=>{const [y,m,dd]=d.split("-").map(Number);return Math.round((new Date(y,m-1,dd)-TODAY)/864e5)};
+const fmtD=d=>{const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+
+const inWB6=c=>WB6.includes(c);
+const listHas=(s,c)=>String(s||"").toLowerCase().split(/[,;]/).map(x=>x.trim()).includes(String(c).toLowerCase());
+function matchRefs(o){
+  const fm=FMAP[o.donor]||[],yr=TODAY.getFullYear();
+  return S.refs.map(r=>{let s=0;const why=[];
+    if(r.theme===o.theme){s+=3;why.push("same theme")}else if(r.theme2===o.theme){s+=2;why.push("related theme")}
+    if(r.country===o.country||listHas(r.other,o.country)){s+=2;why.push("same country")}else if(inWB6(o.country)&&(inWB6(r.country)||WB6.some(c=>listHas(r.other,c)))){s+=1;why.push("Western Balkans")}
+    if(fm.includes(r.funder)||r.funder===o.donor){s+=2;why.push("same funder")}
+    if(["Lead","Consortium lead","Sole contractor"].includes(r.role)){s+=1;why.push("SKAT led")}
+    if(r.end&&+r.end<yr-10){s-=1;why.push("older than 10 years")}
+    return {r,s,why,th:r.theme===o.theme||r.theme2===o.theme}}).filter(m=>m.th&&m.s>=3).sort((a,b)=>b.s-a.s).slice(0,5);
+}
+function matchExps(o){
+  return S.exps.map(e=>{let s=0;const why=[];const th=e.themes||[];
+    if(th[0]===o.theme){s+=3;why.push("main theme")}else if(th.includes(o.theme)){s+=2;why.push("related theme")}
+    if(e.region===o.country||listHas(e.other,o.country)){s+=2;why.push("same country")}else if(inWB6(o.country)&&(inWB6(e.region)||WB6.some(c=>listHas(e.other,c)))){s+=1;why.push("Western Balkans")}
+    if(e.avail==="Available"){s+=1;why.push("available")}else if(e.avail==="Committed"){s-=2;why.push("committed")}
+    if(e.exp==="15+ years")s+=1;
+    return {e,s,why,th:(e.themes||[]).includes(o.theme)}}).filter(m=>m.th&&m.s>=3).sort((a,b)=>b.s-a.s).slice(0,5);
+}
+function matchPartners(o){
+  const need=PARTNER(o).toLowerCase(),hi=E(o).elig==="High";
+  return S.partners.map(p=>{let s=0;const why=[];
+    if((p.themes||[]).includes(o.theme)){s+=2;why.push("same theme")}
+    if(p.country===o.country){s+=2;why.push("same country")}else if(inWB6(o.country)&&inWB6(p.country)){s+=1;why.push("Western Balkans")}
+    if(hi&&p.eu==="Yes"){s+=3;why.push("can lead EU/IPA bids")}
+    if(/engineering|supervision/.test(need)&&p.type==="Engineering firm"){s+=2;why.push("engineering partner")}
+    if(/reference/.test(need)&&p.type!=="NGO"){s+=1}
+    if(p.coop==="Yes"){s+=1;why.push("worked with SKAT")}
+    return {p,s,why}}).filter(m=>m.s>=3).sort((a,b)=>b.s-a.s).slice(0,3);
+}
+function suggest(o){
+  const mr=matchRefs(o),me=matchExps(o),strong=mr.filter(m=>m.s>=5).length;
+  const w1=[1,2,3,4,5][Math.min(strong,4)];
+  const k3=strong>=2?"pass":"partner";
+  const usable=me.filter(m=>m.e.avail!=="Committed");
+  const tl=usable.some(m=>m.e.role==="Team leader"&&["10–15 years","15+ years"].includes(m.e.exp));
+  const w2=Math.max(1,Math.min(5,Math.min(3,usable.length)+(tl?2:0)));
+  const k4=tl&&usable.length>=2?"pass":"partner";
+  const fm=FMAP[o.donor]||[];
+  const buyer=S.refs.some(r=>r.client&&o.client&&r.client!=="client withheld"&&r.client.toLowerCase()===o.client.toLowerCase())?3:S.refs.some(r=>fm.includes(r.funder))?2:1;
+  return {mr,me,strong,w1,k3,w2,k4,tl,usable:usable.length,buyer};
+}
+function F(o){return S.strat.funders[o.donor]||{group:"NOT FOUND",route:ROUTES[0],elig:"Medium"}}
+function autoP1(o){
+  const st=S.strat,elig=E(o).elig,d=days(o.deadline);
+  let t=3;
+  if(o.kind!=="Signal"){t=d<10?0:d<15?1:d<21?2:3}
+  if(o.value&&o.value<st.minVal)t=0;else if(t===3&&o.value&&(o.value<st.prefMin||o.value>st.prefMax))t=2;
+  return [st.themes[o.theme]??0, st.countries[o.country]??0, st.layers[o.layer]??0, suggest(o).buyer, {Low:3,Medium:2,High:1}[elig]??1, t];
+}
+function E(o){
+  const m=o.man||{},f=F(o);
+  const route=m.route?o.route:f.route, elig=m.elig?o.elig:f.elig;
+  return {route,elig};
+}
+function P1(o){const a=autoP1(o),m=o.man||{};return a.map((v,i)=>m["p1"+i]?o.p1[i]:v)}
+function autoPartner(o){
+  const sg=suggest(o),p=[],f=F(o);
+  if(E(o).elig==="High")p.push(f.group.startsWith("C")?"Eligible non-profit or public lead applicant":"Eligible lead partner (EU/IPA-established) or subcontracting route");
+  if(o.ko[1]!=="pass")p.push("Partner for financial capacity / turnover");
+  if(sg.k3!=="pass"||o.ko[2]!=="pass")p.push("Partner with similar-assignment references");
+  if(!sg.tl)p.push("Team leader for this theme (associate or partner)");else if(sg.k4!=="pass"||o.ko[3]!=="pass")p.push("Additional key experts (associate or partner)");
+  if(o.layer==="S-DES")p.push("Engineering / supervision partner");
+  return p.length?p.join("; "):"None identified";
+}
+function autoNext(o,c){
+  const d=days(o.deadline),dl=new Date(TODAY);
+  if(o.dec==="GO")return "Prepare proposal";
+  if(o.dec==="CONDITIONAL GO")return "Close the conditions (partners, experts), then prepare proposal";
+  if(o.dec==="NO-GO")return "Archive – no further action";
+  if(!c.pass)return "No action – screened out";
+  if(o.kind==="Signal")return "Track monthly; contact client / project team"+(E(o).elig==="High"?"; identify eligible lead partner":"");
+  if(d<0)return "Deadline passed – update status";
+  if(d<=10)return "Urgent: bid/no-bid decision today";
+  dl.setDate(dl.getDate()+d-10);return "Decide bid/no-bid by "+dl.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+}
+const NEXT=o=>(o.man||{}).next?o.next:autoNext(o,calc(o));
+const PARTNER=o=>(o.man||{}).partner?o.partner:autoPartner(o);
+function calc(o){
+  const c=S.cfg,pp=P1(o),p1=pp.reduce((a,b)=>a+b,0),pass=p1>=c.p1&&pp[4]>0&&pp[2]>0;
+  const ws=Math.round(o.w.reduce((a,s,i)=>a+s*c.w[i]/100,0)*100)/100;
+  const fail=o.ko.includes("fail")&&o.ko.some((k,i)=>k==="fail"&&i===4||k==="fail");
+  const part=o.ko.includes("partner");
+  let rec;
+  if(o.ko.includes("fail")||ws<c.cg)rec="NG";else if(part||ws<c.go)rec="CG";else rec="GO";
+  if(!pass&&rec!=="NG")rec="NG";
+  if(o.kind==="Signal"&&pass)rec="TR";
+  let role="—";
+  if(rec!=="NG"){if(!part&&o.w[0]>=4&&o.w[1]>=4)role="Lead bidder";else if(o.w[0]>=4)role="Consortium lead";else if(o.w[2]<=2)role="Junior partner";else role="Subcontractor"}
+  return {p1,pass,ws,rec,role,part};
+}
+const RN={GO:"GO",CG:"CONDITIONAL GO",NG:"NO-GO",TR:"TRACK"};
+const tag=r=>`<span class="tag ${r}">${RN[r]||esc(r)}</span>`;
+const dtag=d=>d==="Pending"?`<span class="tag PEND">Pending</span>`:tag({"GO":"GO","CONDITIONAL GO":"CG","NO-GO":"NG"}[d]);
+
+function renderCharts(){
+  const os=S.opps,cnt=(fn)=>{const m={};os.forEach(o=>{const k=fn(o);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const block=(title,rows)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return `<div><h4>${title}</h4>${rows.map(([k,v])=>`<div class="cbar"><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><span>${v}</span></div>`).join("")}</div>`};
+  $("charts").innerHTML=block("By country",cnt(o=>o.country))+block("By funder group",cnt(o=>F(o).group.split(" – ")[0]+" – "+(F(o).group.split(" – ")[1]||"").split(" (")[0]))+block("By recommendation",cnt(o=>RN[calc(o).rec]));
+}
+function renderKpis(){
+  const os=S.opps,cs=os.map(calc);
+  const soon=os.filter(o=>{const d=days(o.deadline);return d>=0&&d<=14&&o.stage!=="Screened out"}).length;
+  const k=[["Live tenders",os.filter(o=>o.kind!=="Signal").length,""],["Pipeline signals",os.filter(o=>o.kind==="Signal").length,""],["Passed screening",cs.filter(c=>c.pass).length,"t"],["Recommended GO",cs.filter(c=>c.rec==="GO").length,"t"],["Conditional GO",cs.filter(c=>c.rec==="CG").length,""],["Deadline within 14 days",soon,""],["Awaiting decision",os.filter(o=>o.dec==="Pending").length,""]];
+  $("kpis").innerHTML=k.map(([l,v,t])=>`<div class="card kpi ${t}"><span>${l}</span><b>${v}</b></div>`).join("");
+}
+function renderReg(){
+  const q=$("q").value.toLowerCase(),fs=$("fstage").value,fr=$("frec").value,fk=$("fkind").value;
+  const rows=S.opps.filter(o=>{const c=calc(o);return(!q||[o.title,o.country,o.client,o.donor].join(" ").toLowerCase().includes(q))&&(!fs||o.stage===fs)&&(!fr||c.rec===fr)&&(!fk||(o.kind||"Tender")===fk)})
+   .sort((a,b)=>{const ca=a.stage==="Decided"&&days(a.deadline)<0,cb=b.stage==="Decided"&&days(b.deadline)<0;if(ca!==cb)return ca?1:-1;return ca?b.deadline.localeCompare(a.deadline):a.deadline.localeCompare(b.deadline)});
+  $("reg").innerHTML=`<thead><tr><th>ID</th><th>Opportunity</th><th>Country</th><th>Donor</th><th>Value</th><th>Deadline</th><th>Eligibility risk</th><th>Score</th><th>Recommendation</th><th>Decision</th><th>Next action</th></tr></thead><tbody>`+
+  rows.map(o=>{const c=calc(o),d=days(o.deadline);return `<tr class="click" data-id="${esc(o.id)}" tabindex="0"><td class="mut">${esc(o.id)}</td><td><span class="tag ${o.kind==="Signal"?"SIG":"TEN"}">${o.kind==="Signal"?"Signal":"Tender"}</span> <b>${esc(o.title)}</b><div class="mut">${esc(THEMES[o.theme])} · ${esc(LAYERS[o.layer])} · ${esc(E(o).route)}${o.source?` · <a href="${esc(o.source)}" target="_blank" rel="noopener">source</a>`:""}${o.outcome&&o.outcome!=="Not yet"?` · outcome: <b>${esc(o.outcome)}</b>`:""}</div></td><td>${esc(o.country)}</td><td>${esc(o.donor)}</td><td>${eur(o.value)}</td><td>${fmtD(o.deadline)}<div class="mut">${o.kind==="Signal"?"expected":d<0?"closed":d+" days"}</div></td><td><span class="tag R${esc(E(o).elig)[0]}">${esc(E(o).elig)}</span></td><td>${c.ws.toFixed(2)}<div class="mut">${c.p1}/18</div></td><td>${tag(c.rec)}</td><td>${dtag(o.dec)}</td><td class="mut">${esc(NEXT(o))}</td></tr>`}).join("")+
+  (rows.length?"":`<tr><td colspan="11" class="mut">No leads match these filters.</td></tr>`)+"</tbody>";
+}
+const cur=()=>S.opps.find(o=>o.id===S.cur)||S.opps[0];
+const sel=(id,opts,v)=>`<select data-k="${id}">${opts.map(([val,l])=>`<option value="${val}"${String(val)===String(v)?" selected":""}>${esc(l)}</option>`).join("")}</select>`;
+
+function renderAssess(){
+  const o=cur(),c=calc(o);
+  $("pick").innerHTML=S.opps.map(x=>`<option value="${esc(x.id)}"${x.id===o.id?" selected":""}>${esc(x.id)} – ${esc(x.title)}</option>`).join("");
+  $("aTitle").textContent=o.title;
+  const bg={GO:"var(--go)",CG:"var(--cg)",NG:"var(--ng)",TR:"light-dark(#e6e0f5,#2c2544)"}[c.rec],fg={GO:"var(--go-i)",CG:"var(--cg-i)",NG:"var(--ng-i)",TR:"light-dark(#4b3a8a,#c9bdf5)"}[c.rec];
+  const gaps=o.ko.map((k,i)=>k!=="pass"?KO[i][1]+(k==="partner"?" (partner needed)":" (fail)"):null).filter(Boolean);
+  $("verdict").style.background=bg;$("verdict").style.color=fg;
+  $("verdict").innerHTML=`<b>${RN[c.rec]}</b><div><div>${c.rec==="TR"?"Pipeline signal: track and position early; bid/no-bid when the tender is published. Likely role":"Recommended role"}: <strong>${c.role}</strong></div><div>${gaps.length?"Key gaps: "+esc(gaps.join("; ")):"No knock-out gaps"}${c.pass?"":" · Did not pass screening"}</div></div><span class="big">${c.ws.toFixed(2)}</span>`;
+  const d=days(o.deadline);
+  $("summary").innerHTML=[["ID",o.id],["Country",o.country],["Client",o.client||"NOT FOUND"],["Donor",o.donor],["Theme",(THEMES[o.theme]||o.theme)+" (priority "+(S.strat.themes[o.theme]??"–")+")"],["Country priority",String(S.strat.countries[o.country]??0)],["Funder group",F(o).group],["Service layer",LAYERS[o.layer]],["Estimated value",eur(o.value)],["Deadline",fmtD(o.deadline)+(d<0?" (closed)":` (${d} days)`)],["Stage",o.stage],["Contracting authority",o.authority||"NOT FOUND"]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  const opt=(k,list,v)=>`<select data-t="${k}">${list.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("")}</select>`;
+  const inp=(k,v)=>`<input data-t="${k}" value="${esc(v||"")}" style="padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px;width:100%">`;
+  const m=o.man||{},ef=E(o);
+  const chip=k=>m[k]?`<span class="auto edited">edited</span> <button type="button" class="linkb" data-auto="${k}">use automatic</button>`:`<span class="auto">auto</span>`;
+  $("track").innerHTML=`<div class="row"><span>Type</span>${opt("kind",["Tender","Signal"],o.kind||"Tender")}</div><div class="row"><span>Procurement route ${chip("route")}</span>${opt("route",ROUTES,ef.route)}</div><div class="row"><span>Eligibility risk ${chip("elig")}</span>${opt("elig",["Low","Medium","High"],ef.elig)}</div><p class="mut" style="margin:8px 0">${esc(ELIGNOTE[o.donor]||"Check the tender's eligibility rules.")}</p><label class="mut" style="display:grid;gap:4px;margin-top:6px"><span>Partner need ${chip("partner")}</span>${inp("partner",PARTNER(o))}</label><label class="mut" style="display:grid;gap:4px;margin-top:10px"><span>Next action ${chip("next")}</span>${inp("next",NEXT(o))}</label><label class="mut" style="display:grid;gap:4px;margin-top:10px">Required average turnover in the tender (EUR, if stated)${inp("turnReq",o.turnReq)}</label>`;
+  $("p1tot").textContent=`${c.p1}/18 · ${c.pass?"passes":"does not pass"} (threshold ${S.cfg.p1}; a 0 for service layer or eligibility stops the lead)`;
+  const SRC=t=>`<span class="src ${t==="data"?"sd":"sm"}">${t==="data"?"from data":t}</span>`;
+  const p1src=["rules","rules","rules","data","rules","rules"],kosrc=["rules","manual","data","data","manual"],wsrc=["data","data","manual","manual","manual","manual","manual"];
+  const turnHint=(S.cfg.turn&&o.turnReq)?(+o.turnReq>S.cfg.turn?" · required turnover above SKAT threshold – partner needed":" · within SKAT turnover threshold"):"";
+  const pv=P1(o);
+  $("p1").innerHTML=P1N.map((n,i)=>`<div class="row"><span>${n} ${SRC(p1src[i])} ${m["p1"+i]?`<span class="auto edited">edited</span> <button type="button" class="linkb" data-auto="p1${i}">use automatic</button>`:`<span class="auto">auto</span>`}</span>${sel("p1."+i,[[0,"0"],[1,"1"],[2,"2"],[3,"3"]],pv[i])}</div>`).join("");
+  $("ko").innerHTML=KO.map(([k,n],i)=>`<div class="row"><span><span class="mut">${k}</span> ${n} ${SRC(kosrc[i])}${i===1&&turnHint?`<div class="mut">${esc(turnHint.slice(3))}</div>`:""}</span>${sel("ko."+i,Object.entries(KOS),o.ko[i])}</div>`).join("");
+  $("wtot").textContent=`${c.ws.toFixed(2)} / 5`;
+  $("ws").innerHTML=WN.map((n,i)=>`<div class="row"><span>${n} <span class="mut">${S.cfg.w[i]}%</span> ${SRC(wsrc[i])}<div class="meter"><i style="width:${o.w[i]*20}%"></i></div></span>${sel("w."+i,[1,2,3,4,5].map(x=>[x,x]),o.w[i])}</div>`).join("");
+  const sg=suggest(o);
+  const refs=sg.mr.map(m=>m.r),exps=sg.me.map(m=>m.e);
+  $("match").innerHTML=`<div class="sug"><b>Suggested from SKAT data</b><div class="mut">Reference match ${sg.w1}/5 (${sg.strong} strong match${sg.strong===1?"":"es"}) · Similar assignments: ${KOS[sg.k3]} · Experts available ${sg.w2}/5 (${sg.usable} usable${sg.tl?", team leader found":", no team leader found"}) · Key experts: ${KOS[sg.k4]} · Likely buyer ${sg.buyer}/3</div><button class="btn" id="applySug" style="margin-top:8px">Apply suggestions</button><div class="mut" style="margin-top:6px">Suggestions never change scores until you apply them; every score can still be changed by hand.</div></div>`+
+   `<h3 style="margin-top:14px">References</h3>`+(sg.mr.length?sg.mr.map(m=>`<div class="row"><span><span class="mut">${esc(m.r.id)}</span> ${esc(m.r.title)}<div class="mut">${esc(m.r.country)} · ${esc(m.r.funder)} · ${esc(m.r.role)} · ${esc(m.r.band)} · ${esc(m.r.start)}–${esc(m.r.end||"")}</div><div class="mut">Why: ${esc(m.why.join(", "))}</div></span><span class="tag ${m.s>=5?"RL":"RM"}">${m.s>=5?"strong":"partial"}</span></div>`).join(""):`<p class="mut">No matching references found (NOT FOUND). A partner reference may be needed.</p>`)+
+   `<h3 style="margin-top:14px">Experts</h3>`+(sg.me.length?sg.me.map(m=>`<div class="row"><span><span class="mut">${esc(m.e.id)}</span> ${esc(m.e.profile)}<div class="mut">${esc(m.e.staff)} · ${esc(m.e.exp)} · ${esc(m.e.role)} · ${esc(m.e.avail)} · ${esc(m.e.region)}</div><div class="mut">Why: ${esc(m.why.join(", "))}</div></span></div>`).join(""):`<p class="mut">No matching experts found (NOT FOUND). An associate or partner expert may be needed.</p>`);
+  const mp=matchPartners(o);
+  $("match").innerHTML+=`<h3 style="margin-top:14px">Possible partners</h3>`+(mp.length?mp.map(m=>`<div class="row"><span><span class="mut">${esc(m.p.id)}</span> ${esc(m.p.name)}<div class="mut">${esc(m.p.type)} · ${esc(m.p.country)}${m.p.eu==="Yes"?" · EU-eligible lead":""}</div><div class="mut">Why: ${esc(m.why.join(", "))}</div></span></div>`).join(""):`<p class="mut">No suitable partner in the partner list.</p>`);
+  const rk=o.risks||[];
+  $("risks").innerHTML=RISKS.map(([k,n])=>`<label class="chk"><input type="checkbox" data-risk="${k}"${rk.includes(k)?" checked":""}> ${n}</label>`).join("")+`<p class="mut" style="margin:6px 0 0">${rk.length} flagged · suggested risk score ${Math.max(1,5-rk.length)}/5 (applied with "Apply suggestions")</p>`;
+  $("applySug").onclick=()=>{o.w[0]=sg.w1;o.w[1]=sg.w2;o.ko[2]=sg.k3;o.ko[3]=sg.k4;o.w[6]=Math.max(1,5-(o.risks||[]).length);save();renderAssess()};
+  $("mdec").value=o.dec;$("mreason").value=o.reason||"";$("mout").value=o.outcome||"Not yet";$("moutr").value=o.outReason||"";
+  $("note").textContent=note(o,c,gaps,refs,exps);
+}
+function note(o,c,gaps,refs,exps){
+  return `BID/NO-BID NOTE – ${o.id}
+${o.title}
+Prepared: ${TODAY.toLocaleDateString("en-GB")} · Mockup v0.6 · Scoring model v0.4
+
+1. Opportunity
+Country: ${o.country} | Client: ${o.client||"NOT FOUND"} | Donor: ${o.donor} (${F(o).group})
+Theme: ${THEMES[o.theme]} | Service: ${LAYERS[o.layer]}
+Value: ${eur(o.value)} | Deadline: ${fmtD(o.deadline)}
+Type: ${o.kind||"Tender"} | Procurement route: ${E(o).route} | Contracting authority: ${o.authority||"NOT FOUND"}
+Eligibility risk: ${E(o).elig} | Partner need: ${PARTNER(o)}
+
+2. Recommendation: ${RN[c.rec]}
+Recommended role: ${c.role}
+Screening: ${c.p1}/18 (${c.pass?"passed":"not passed"}) | Weighted score: ${c.ws.toFixed(2)}/5
+
+3. Rationale
+Screening: ${P1N.map((n,i)=>n+" "+P1(o)[i]).join(", ")}
+${WN.map((n,i)=>`- ${n}: ${o.w[i]}/5`).join("\n")}
+
+4. Key gaps and conditions
+${gaps.length?gaps.map(g=>"- "+g).join("\n"):"- None identified"}
+
+5. Evidence
+References (codes): ${refs.length?refs.map(r=>r.id).join(", "):"NOT FOUND"}
+Experts (codes): ${exps.length?exps.map(e=>e.id).join(", "):"NOT FOUND"}
+Possible partners: ${matchPartners(o).map(m=>m.p.id+" "+m.p.name).join("; ")||"none in partner list"}
+Risk flags: ${(o.risks||[]).map(k=>(RISKS.find(r=>r[0]===k)||[,k])[1]).join("; ")||"none flagged"}
+Full CVs are retrieved at SKAT through its private name key; the tool holds codes only.
+Score sources: from SKAT data – reference match, expert availability, similar assignments, key experts, likely buyer; judged manually – turnover, conflict of interest, competition, financial terms, bid effort, risk.
+
+6. Next action
+${NEXT(o)}
+
+6b. Positioning (SECO / IFI language)
+Frame SKAT's offer as: ${POS[o.theme]||"see SKAT_Strategy section 5"}.
+
+7. Decision needed
+Management decision: ${o.dec}${o.reason?" – "+o.reason:""}${o.recAt?" (tool recommendation at decision: "+RN[o.recAt]+")":""}
+Outcome: ${o.outcome||"Not yet"}${o.outReason?" – "+o.outReason:""}
+The final decision rests with SKAT management.`;
+}
+const ACT=(k,i)=>`<td><button class="linkb" data-ed="${k}" data-i="${i}">Edit</button> <button class="linkb" data-del="${k}" data-i="${i}">Delete</button></td>`;
+function renderDb(){
+  const cnt=(n,a,b)=>"· "+n+(n===1?a:b);
+  $("refSrc").textContent=cnt(S.refs.length," record · "," records · ")+(S.src.refs||"");
+  $("expSrc").textContent=cnt(S.exps.length," profile · "," profiles · ")+(S.src.exps||"");
+  $("parSrc").textContent=cnt(S.partners.length," partner · "," partners · ")+(S.src.partners||"");
+  $("refT").innerHTML=`<thead><tr><th>ID</th><th>Project</th><th>Country</th><th>Funder</th><th>Client</th><th>Themes</th><th>Service</th><th>Role</th><th>Years</th><th>Value band</th><th>Actions</th></tr></thead><tbody>`+S.refs.map((r,i)=>`<tr><td class="mut">${esc(r.id)}</td><td>${esc(r.title)}<div class="mut">${esc(r.outputs||"")}</div></td><td>${esc(r.country)}${r.other?`<div class="mut">${esc(r.other)}</div>`:""}</td><td>${esc(r.funder)}</td><td>${esc(r.clientType)}<div class="mut">${esc(r.client||"")}</div></td><td>${esc(THEMES[r.theme]||r.theme)}${r.theme2?`<div class="mut">${esc(THEMES[r.theme2]||r.theme2)}</div>`:""}</td><td>${esc(LAYERS[r.service]||r.service)}</td><td>${esc(r.role)}</td><td>${esc(r.start)}–${esc(r.end||"")}</td><td>${esc(r.band)}</td>${ACT("refs",i)}</tr>`).join("")+"</tbody>";
+  $("expT").innerHTML=`<thead><tr><th>Code</th><th>Profile</th><th>Type</th><th>Experience</th><th>Origin</th><th>Languages</th><th>Region</th><th>Themes</th><th>Typical role</th><th>Availability</th><th>Actions</th></tr></thead><tbody>`+S.exps.map((e,i)=>`<tr><td class="mut">${esc(e.id)}</td><td>${esc(e.profile)}${e.profile2?`<div class="mut">${esc(e.profile2)}</div>`:""}</td><td>${esc(e.staff)}</td><td>${esc(e.exp)}</td><td>${esc(e.origin)}</td><td>${esc(e.langs)}</td><td>${esc(e.region)}${e.other?`<div class="mut">${esc(e.other)}</div>`:""}</td><td>${(e.themes||[]).filter(Boolean).map(t=>esc(THEMES[t]||t)).join("<br>")}</td><td>${esc(e.role)}</td><td>${esc(e.avail)}</td>${ACT("exps",i)}</tr>`).join("")+"</tbody>";
+  $("parT").innerHTML=`<thead><tr><th>Code</th><th>Partner</th><th>Type</th><th>Country</th><th>Themes</th><th>Funders</th><th>EU-eligible lead</th><th>Worked with SKAT</th><th>Actions</th></tr></thead><tbody>`+S.partners.map((p,i)=>`<tr><td class="mut">${esc(p.id)}</td><td>${esc(p.name)}<div class="mut">${esc(p.notes||"")}</div></td><td>${esc(p.type)}</td><td>${esc(p.country)}</td><td>${(p.themes||[]).filter(Boolean).map(t=>esc(THEMES[t]||t)).join("<br>")}</td><td>${esc(p.funders)}</td><td>${esc(p.eu)}</td><td>${esc(p.coop)}</td>${ACT("partners",i)}</tr>`).join("")+"</tbody>";
+}
+const TH=["",...Object.keys(THEMES)],SV=Object.keys(LAYERS);
+const FIELDS={
+ refs:[["id","ID"],["title","Project title (general wording)"],["country","Country",L_COUNTRY],["other","Other countries"],["funder","Funder",L_FUNDER],["clientType","Client type",L_CLIENT],["client","Client name (or 'client withheld')"],["theme","Main theme",TH],["theme2","Second theme",TH],["service","Main service",SV],["role","SKAT role",L_ROLE],["partners","Partner firms"],["start","Start year"],["end","End year"],["status","Status",["Completed","Ongoing"]],["band","Contract value band",L_BAND],["outputs","Key services / outputs"]],
+ exps:[["id","Expert code (no names)"],["profile","Profile type",L_PROFILE],["profile2","Second profile type",["",...L_PROFILE]],["staff","Internal / associate",["Internal staff","Associate"]],["exp","Experience",["Below 5 years","5–10 years","10–15 years","15+ years"]],["origin","Origin",["International","National / regional"]],["langs","Languages"],["region","Main region / country",L_COUNTRY],["other","Other countries / regions"],["t1","Main theme",TH],["t2","Second theme",TH],["t3","Third theme",TH],["role","Typical role",["Team leader","Key expert","Non-key / short-term expert","Backstopping / QA"]],["funders","Funders worked with"],["avail","Availability",["Available","Partly available","Committed","Unknown"]],["notes","Notes (no personal data)"]],
+ partners:[["id","Partner code"],["name","Partner name"],["country","Country",L_COUNTRY],["type","Partner type",L_PTYPE],["t1","Main theme",TH],["t2","Second theme",TH],["funders","Funders worked with"],["eu","Can lead EU/IPA bids?",["Yes","No","Unknown"]],["coop","Worked with SKAT before?",["Yes","No"]],["notes","Notes"]]};
+const LABEL={refs:"reference",exps:"expert profile",partners:"partner"};
+let ED=null;
+function openEd(k,i){
+  const rec=i==null?{}:structuredClone(S[k][i]);if(rec.themes){rec.t1=rec.themes[0]||"";rec.t2=rec.themes[1]||"";rec.t3=rec.themes[2]||""}
+  ED={k,i};$("edTitle").textContent=(i==null?"Add ":"Edit ")+LABEL[k];
+  $("edFields").innerHTML=FIELDS[k].map(([f,l,opts])=>`<label>${esc(l)}${opts?`<select name="${f}">${opts.map(o=>`<option value="${esc(o)}"${String(rec[f]??"")===o?" selected":""}>${esc(o?(THEMES[o]?o+" – "+THEMES[o]:LAYERS[o]?o+" – "+LAYERS[o]:o):"–")}</option>`).join("")}</select>`:`<input name="${f}" value="${esc(rec[f]??"")}"${f==="id"?" required":""}>`}</label>`).join("");
+  $("edDlg").showModal();
+}
+$("v-db").addEventListener("click",e=>{const t=e.target;if(!t.dataset)return;
+  if(t.dataset.add)openEd(t.dataset.add,null);
+  else if(t.dataset.ed)openEd(t.dataset.ed,+t.dataset.i);
+  else if(t.dataset.del){const k=t.dataset.del,i=+t.dataset.i;S[k].splice(i,1);S.src[k]=(S.src[k]||"").replace(/ · edited$/,"")+" · edited";save();renderDb()}});
+$("edDlg").addEventListener("close",()=>{
+  if($("edDlg").returnValue!=="ok"||!ED)return;
+  const d=Object.fromEntries(new FormData($("edForm")));
+  if(ED.k!=="refs"){d.themes=[d.t1||"",d.t2||"",d.t3||""].filter((x,j)=>ED.k==="exps"||j<2);delete d.t1;delete d.t2;delete d.t3}
+  if(ED.i==null)S[ED.k].push(d);else S[ED.k][ED.i]={...S[ED.k][ED.i],...d};
+  S.src[ED.k]=(S.src[ED.k]||"").replace(/ · edited$/,"")+" · edited";save();renderDb();ED=null;
+});
+function renderSettings(){
+  const c=S.cfg,sum=c.w.reduce((a,b)=>a+b,0);
+  $("wsum").textContent=`· total ${sum}%`;$("wsum").style.color=sum===100?"":"var(--ng-i)";
+  const num=(k,v,step,min,max)=>`<input type="number" data-c="${k}" value="${v}" step="${step}" min="${min}" max="${max}" style="width:110px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px">`;
+  $("wset").innerHTML=WN.map((n,i)=>`<div class="row"><span>W${i+1} ${n}</span>${num("w."+i,c.w[i],5,0,100)}</div>`).join("");
+  $("tset").innerHTML=[["p1","Pass 1 threshold (of 18)",1,0,18],["go","GO from weighted score",0.1,1,5],["cg","CONDITIONAL GO from",0.1,1,5],["turn","SKAT average turnover threshold (EUR, optional)",100000,0,1e9]].map(([k,n,s,mi,ma])=>`<div class="row"><span>${n}</span>${num(k,c[k],s,mi,ma)}</div>`).join("");
+}
+function renderStrategy(){
+  const st=S.strat;
+  const sel3=(k,v,max=3)=>`<select data-s="${k}">${Array.from({length:max+1},(_,i)=>`<option${i===+v?" selected":""}>${i}</option>`).join("")}</select>`;
+  $("sThemes").innerHTML=Object.keys(THEMES).map(t=>`<div class="row"><span><span class="mut">${t}</span> ${esc(THEMES[t])}</span>${sel3("themes."+t,st.themes[t]??0)}</div>`).join("");
+  $("sCountries").innerHTML=Object.keys(st.countries).map(c=>`<div class="row"><span>${esc(c)}</span>${sel3("countries."+c,st.countries[c])}</div>`).join("")+`<p class="mut">All other countries score 0 (outside the pilot).</p>`;
+  $("sLayers").innerHTML=Object.keys(LAYERS).map(l=>`<div class="row"><span><span class="mut">${l}</span> ${esc(LAYERS[l])}</span>${sel3("layers."+l,st.layers[l]??0)}</div>`).join("");
+  const num=(k,v,step)=>`<input type="number" data-s="${k}" value="${v}" step="${step}" min="0" style="width:140px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px">`;
+  $("sParams").innerHTML=`<div class="row"><span>Minimum attractive contract value (EUR)</span>${num("minVal",st.minVal,50000)}</div><div class="row"><span>Preferred value from (EUR)</span>${num("prefMin",st.prefMin,100000)}</div><div class="row"><span>Preferred value up to (EUR)</span>${num("prefMax",st.prefMax,500000)}</div><p class="mut">Below the minimum, timing / value scores 0; outside the preferred range it scores at most 2.</p>`;
+  $("sFunders").innerHTML=`<thead><tr><th>Funder</th><th>Group</th><th>Default procurement route</th><th>Default eligibility risk</th></tr></thead><tbody>`+Object.entries(st.funders).map(([k,f])=>`<tr><td>${esc(k)}</td><td>${esc(f.group)}</td><td><select data-s="funders.${k}.route">${ROUTES.map(r=>`<option${r===f.route?" selected":""}>${esc(r)}</option>`).join("")}</select></td><td><select data-s="funders.${k}.elig">${["Low","Medium","High"].map(r=>`<option${r===f.elig?" selected":""}>${r}</option>`).join("")}</select></td></tr>`).join("")+"</tbody>";
+}
+function renderMon(){
+  const now=TODAY;let od=0,never=0;
+  const rows=MON.map(([id,name,layer,what,url])=>{const last=S.mon[id];let st="Never checked",cls="PEND";if(last){const [y,m,d]=last.split("-").map(Number);const age=Math.round((now-new Date(y,m-1,d))/864e5);const lim=layer==="Weekly"?7:31;if(age>lim){st=`Overdue (${age} days)`;cls="OD";od++}else{st=age===0?"Checked today":`Checked ${age} day${age===1?"":"s"} ago`;cls="OK"}}else never++;
+    return `<tr><td>${esc(layer)}</td><td><b>${esc(name)}</b><div class="mut">${esc(what)}</div></td><td>${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//,"").replace(/\/$/,""))}</a>`:'<span class="mut">To agree</span>'}</td><td><span class="tag ${cls}">${st}</span></td><td><button class="btn ghost" data-mon="${id}">Mark checked today</button></td></tr>`});
+  $("monT").innerHTML=`<thead><tr><th>Frequency</th><th>Source</th><th>Link</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+  $("monSum").innerHTML=`<span class="tag ${od?"OD":"OK"}">${od} overdue</span> <span class="tag PEND">${never} never checked</span> <span class="mut">of ${MON.length} sources</span>`;
+}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const pdate=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+function renderCal(){
+  const start=new Date(TODAY);start.setDate(start.getDate()-((start.getDay()+6)%7));
+  const end=new Date(start);end.setDate(end.getDate()+56);
+  const items=[];
+  S.opps.forEach(o=>{if(o.dec==="NO-GO")return;if(o.dec==="Pending"&&!calc(o).pass)return;if(o.stage==="Decided"&&days(o.deadline)<0)return;
+    const dl=pdate(o.deadline);
+    if(o.kind==="Signal")items.push({d:dl,t:"Signal expected",c:"SIG",o});
+    else{items.push({d:dl,t:"Tender deadline",c:"DL",o});if(o.dec==="Pending"){const dd=new Date(dl);dd.setDate(dd.getDate()-10);items.push({d:dd,t:"Decide bid/no-bid",c:"DD",o})}}});
+  const overdue=items.filter(i=>i.d<TODAY&&i.t==="Decide bid/no-bid");
+  const inRange=items.filter(i=>i.d>=start&&i.d<end).sort((a,b)=>a.d-b.d);
+  $("calSum").innerHTML=`<span class="tag DL">${inRange.filter(i=>i.t==="Tender deadline").length} deadlines</span> <span class="tag DD">${inRange.filter(i=>i.t==="Decide bid/no-bid").length} decisions due</span> <span class="tag SIG">${inRange.filter(i=>i.c==="SIG").length} signals expected</span>${overdue.length?` <span class="tag OD">${overdue.length} decision${overdue.length===1?"":"s"} overdue</span>`:""}`;
+  let html="";
+  for(let w=0;w<8;w++){const ws=new Date(start);ws.setDate(ws.getDate()+7*w);const we=new Date(ws);we.setDate(we.getDate()+7);
+    const its=inRange.filter(i=>i.d>=ws&&i.d<we);
+    html+=`<div class="card week"><h3>Week of ${ws.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}${w===0?" (this week)":""}</h3>`+(its.length?its.map(i=>`<div class="citem" data-id="${esc(i.o.id)}" tabindex="0"><span>${i.d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</span><span class="tag ${i.c}">${i.t}</span><span><b>${esc(i.o.title)}</b> <span class="mut">${esc(i.o.id)} · ${esc(i.o.country)} · ${esc(i.o.donor)}</span></span></div>`).join(""):`<p class="mut" style="margin:0">Nothing due.</p>`)+`</div>`}
+  if(overdue.length)html=`<div class="card week"><h3>Overdue decisions</h3>${overdue.map(i=>`<div class="citem" data-id="${esc(i.o.id)}" tabindex="0"><span>${i.d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span><span class="tag OD">Decision overdue</span><span><b>${esc(i.o.title)}</b> <span class="mut">${esc(i.o.id)}</span></span></div>`).join("")}</div>`+html;
+  $("cal").innerHTML=html;
+}
+function renderLearn(){
+  const dec=S.opps.filter(o=>o.dec&&o.dec!=="Pending");
+  const sub=S.opps.filter(o=>["Submitted","Won","Lost"].includes(o.outcome));
+  const won=S.opps.filter(o=>o.outcome==="Won").length,lost=S.opps.filter(o=>o.outcome==="Lost").length;
+  const rate=(w,l)=>w+l?Math.round(w/(w+l)*100)+"%":"–";
+  $("lkpis").innerHTML=[["Decisions recorded",dec.length,""],["Bids submitted",sub.length,""],["Won",won,"t"],["Lost",lost,""],["Win rate (won / decided bids)",rate(won,lost),"t"]].map(([l,v,t])=>`<div class="card kpi ${t}"><span>${l}</span><b>${v}</b></div>`).join("");
+  const by=(fn,label)=>{const m={};S.opps.filter(o=>["Submitted","Won","Lost"].includes(o.outcome)).forEach(o=>{const k=fn(o);m[k]=m[k]||{s:0,w:0,l:0};m[k].s++;if(o.outcome==="Won")m[k].w++;if(o.outcome==="Lost")m[k].l++});
+    const rows=Object.entries(m).sort((a,b)=>b[1].s-a[1].s);
+    return `<thead><tr><th>${label}</th><th>Submitted</th><th>Won</th><th>Lost</th><th>Win rate</th></tr></thead><tbody>`+(rows.length?rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.s}</td><td>${v.w}</td><td>${v.l}</td><td>${rate(v.w,v.l)}</td></tr>`).join(""):`<tr><td colspan="5" class="mut">No submitted bids yet.</td></tr>`)+"</tbody>"};
+  $("lFunder").innerHTML=by(o=>o.donor,"Funder");$("lCountry").innerHTML=by(o=>o.country,"Country");$("lTheme").innerHTML=by(o=>THEMES[o.theme]||o.theme,"Theme");
+  const MAPD={"GO":"GO","CONDITIONAL GO":"CG","NO-GO":"NG"};
+  const withRec=dec.filter(o=>o.recAt);const agree=withRec.filter(o=>MAPD[o.dec]===o.recAt);
+  $("lAgree").innerHTML=`<p style="margin:0 0 8px"><b>${withRec.length?Math.round(agree.length/withRec.length*100):0}%</b> agreement (${agree.length} of ${withRec.length} decisions matched the tool's recommendation).</p>`;
+  const ov=withRec.filter(o=>MAPD[o.dec]!==o.recAt);
+  $("lOver").innerHTML=`<thead><tr><th>Lead</th><th>Tool recommended</th><th>Management decided</th><th>Reason</th><th>Outcome</th></tr></thead><tbody>`+(ov.length?ov.map(o=>`<tr><td>${esc(o.id)} ${esc(o.title)}</td><td>${tag(o.recAt)}</td><td>${dtag(o.dec)}</td><td>${esc(o.reason||"")}</td><td>${esc(o.outcome||"Not yet")}</td></tr>`).join(""):`<tr><td colspan="5" class="mut">No overrides yet.</td></tr>`)+"</tbody>";
+  const les=S.opps.filter(o=>o.outReason);
+  $("lLess").innerHTML=`<thead><tr><th>Lead</th><th>Funder</th><th>Outcome</th><th>Reason / lesson</th></tr></thead><tbody>`+(les.length?les.map(o=>`<tr><td>${esc(o.id)} ${esc(o.title)}</td><td>${esc(o.donor)}</td><td>${esc(o.outcome||"")}</td><td>${esc(o.outReason)}</td></tr>`).join(""):`<tr><td colspan="4" class="mut">No lessons recorded yet.</td></tr>`)+"</tbody>";
+}
+function show(v){
+  S.view=v;save();
+  document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));
+  document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);
+  ({register:()=>{renderKpis();renderCharts();renderReg()},assess:renderAssess,calendar:renderCal,db:renderDb,strategy:renderStrategy,monitor:renderMon,learning:renderLearn,settings:renderSettings})[v]();
+  if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);
+}
+
+$("v-strategy").addEventListener("change",e=>{const k=e.target.dataset.s;if(!k)return;const p=k.split(".");let o=S.strat;
+  if(p[0]==="funders"){o.funders[p[1]][p[2]]=e.target.value}else if(p.length===2){o[p[0]][p.slice(1).join(".")]=+e.target.value}else{o[p[0]]=+e.target.value}
+  save();$("stratMsg").textContent=" Saved – all leads re-scored.";});
+$("stratReset").addEventListener("click",()=>{S.strat=structuredClone(STRAT0);save();renderStrategy();$("stratMsg").textContent=" Reset to SKAT_Strategy v0.4."});
+$("v-monitor").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.mon;if(!id)return;const d=TODAY;S.mon[id]=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;save();renderMon()});
+$("cal").addEventListener("click",e=>{const it=e.target.closest(".citem");if(it){S.cur=it.dataset.id;show("assess")}});
+$("cal").addEventListener("keydown",e=>{if(e.key==="Enter"){const it=e.target.closest(".citem");if(it){S.cur=it.dataset.id;show("assess")}}});
+$("copyReg").addEventListener("click",async()=>{
+  const q=$("q").value.toLowerCase(),fs=$("fstage").value,fr=$("frec").value,fk=$("fkind").value;
+  const rows=S.opps.filter(o=>{const c=calc(o);return(!q||[o.title,o.country,o.client,o.donor].join(" ").toLowerCase().includes(q))&&(!fs||o.stage===fs)&&(!fr||c.rec===fr)&&(!fk||(o.kind||"Tender")===fk)});
+  const H=["ID","Type","Title","Country","Client","Funder","Funder group","Theme","Service","Value (EUR)","Deadline","Procurement route","Eligibility risk","Screening /18","Weighted score","Recommendation","Decision","Outcome","Partner need","Next action","Source"];
+  const clean=v=>String(v??"").replace(/[\t\n]+/g," ");
+  const tsv=[H.join("\t")].concat(rows.map(o=>{const c=calc(o);return [o.id,o.kind||"Tender",o.title,o.country,o.client,o.donor,F(o).group,THEMES[o.theme]||o.theme,LAYERS[o.layer]||o.layer,o.value||"",o.deadline,E(o).route,E(o).elig,c.p1,c.ws.toFixed(2),RN[c.rec],o.dec,o.outcome||"Not yet",PARTNER(o),NEXT(o),o.source||""].map(clean).join("\t")})).join("\n");
+  try{await navigator.clipboard.writeText(tsv);$("regStatus").textContent=`${rows.length} rows copied – paste into Excel or an email.`}catch(err){$("cpTxt").value=tsv;$("cpDlg").showModal();$("cpTxt").select()}
+});
+$("cpClose").addEventListener("click",()=>$("cpDlg").close());
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)});
+["q","fkind","fstage","frec"].forEach(id=>$(id).addEventListener("input",renderReg));
+const openRow=e=>{const tr=e.target.closest("tr[data-id]");if(tr){S.cur=tr.dataset.id;show("assess")}};
+$("reg").addEventListener("click",openRow);
+$("reg").addEventListener("keydown",e=>{if(e.key==="Enter")openRow(e)});
+$("pick").addEventListener("change",e=>{S.cur=e.target.value;save();renderAssess()});
+$("v-assess").addEventListener("change",e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  const [f,i]=k.split("."),o=cur();if(f==="p1"){o.p1=P1(o);o.man["p1"+i]=true}o[f][+i]=f==="ko"?e.target.value:+e.target.value;save();renderAssess();
+});
+$("v-assess").addEventListener("change",e=>{const t=e.target.dataset.t;if(!t)return;const o=cur();o[t]=e.target.value;if(["route","elig","partner","next"].includes(t))o.man[t]=true;save();renderAssess()});
+$("v-assess").addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.auto;if(!k)return;delete cur().man[k];save();renderAssess()});
+$("mdec").addEventListener("change",e=>{const o=cur();o.dec=e.target.value;if(o.dec!=="Pending"){o.stage="Decided";o.recAt=calc(o).rec}else delete o.recAt;save();renderAssess()});
+$("mout").addEventListener("change",e=>{cur().outcome=e.target.value;save();renderAssess()});
+$("moutr").addEventListener("input",e=>{cur().outReason=e.target.value;save()});
+$("v-assess").addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.risk;if(!k)return;const o=cur();o.risks=o.risks||[];if(e.target.checked)o.risks.push(k);else o.risks=o.risks.filter(x=>x!==k);save();renderAssess()});
+$("mreason").addEventListener("input",e=>{cur().reason=e.target.value;save();$("note").textContent=note(cur(),calc(cur()),cur().ko.map((k,i)=>k!=="pass"?KO[i][1]+(k==="partner"?" (partner needed)":" (fail)"):null).filter(Boolean),matchRefs(cur()).map(m=>m.r),matchExps(cur()).map(m=>m.e))});
+$("copyNote").addEventListener("click",async e=>{try{await navigator.clipboard.writeText($("note").textContent);e.target.textContent="Copied"}catch(err){e.target.textContent="Select the text to copy"}setTimeout(()=>e.target.textContent="Copy note",1800)});
+$("v-settings").addEventListener("change",e=>{
+  const k=e.target.dataset.c;if(!k)return;const v=+e.target.value;
+  if(k.startsWith("w."))S.cfg.w[+k.split(".")[1]]=v;else S.cfg[k]=v;save();renderSettings();
+});
+$("reset").addEventListener("click",()=>{S={opps:structuredClone([...SAMPLE,...HIST]).map(o=>({...o,man:{}})),cfg:structuredClone(DEF),cur:SAMPLE[0].id,view:"settings",refs:structuredClone(REFS),exps:structuredClone(EXPS),partners:structuredClone(PARTS),src:{refs:"Sample data",exps:"Sample data",partners:"Sample data"},strat:structuredClone(STRAT0),mon:{}};save();renderSettings()});
+$("clearData").addEventListener("click",()=>{S.refs=structuredClone(REFS);S.exps=structuredClone(EXPS);S.partners=structuredClone(PARTS);S.src={refs:"Sample data",exps:"Sample data",partners:"Sample data"};save();$("impStatus").textContent="Imported data cleared; sample records restored.";renderDb()});
+const code=v=>String(v??"").split(" – ")[0].trim();
+const txt=v=>String(v??"").trim();
+function readSheet(ws){const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:""});const hi=rows.findIndex(r=>r.some(c=>/^(Ref ID|Expert code|Partner code|Title)$/.test(String(c).trim())));if(hi<0)return null;const H=rows[hi].map(x=>String(x).trim());return rows.slice(hi+1).map(r=>Object.fromEntries(H.map((k,i)=>[k,r[i]])));}
+function toISO(v){if(v instanceof Date&&!isNaN(v))return ymd(new Date(v.getFullYear(),v.getMonth(),v.getDate()+(v.getHours()>=12?1:0)));const s=txt(v);let m;if(m=s.match(/^(\d{4})-(\d{2})-(\d{2})/))return m[0].slice(0,10);if(m=s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/))return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;return ""}
+function importLeads(wb,name){
+  const rows=(readSheet(wb.Sheets["Opportunities"])||[]).filter(r=>txt(r["Title"])&&!/^EXAMPLE/i.test(txt(r["Title"]))&&!/^Short title/i.test(txt(r["Title"])));
+  let added=0,dup=0,bad=0;
+  const ids=S.opps.map(x=>+String(x.id).split("-").pop()).filter(Number.isFinite);let n=Math.max(0,...ids);
+  rows.forEach(r=>{
+    const o={title:txt(r["Title"]),kind:/signal/i.test(txt(r["Type"]))?"Signal":"Tender",country:txt(r["Country"]),client:txt(r["Client"]),donor:txt(r["Funder"]),theme:code(r["Theme"]),layer:code(r["Service layer"]),deadline:toISO(r["Deadline / expected date"]),value:+String(r["Estimated value (EUR)"]).replace(/[^\d.]/g,"")||0,authority:txt(r["Contracting authority"]),source:txt(r["Source link"]),notes:txt(r["Notes"])};
+    const route=txt(r["Procurement route (optional)"]);
+    if(!o.title||!o.country||!DONORS.includes(o.donor)||!THEMES[o.theme]||!LAYERS[o.layer]||!o.deadline){bad++;return}
+    if(S.opps.some(x=>x.title.toLowerCase()===o.title.toLowerCase()&&x.deadline===o.deadline)){dup++;return}
+    n++;S.opps.push({...o,id:"OP-2026-"+String(n).padStart(3,"0"),stage:"New",route:route||"",man:route&&ROUTES.includes(route)?{route:true}:{},p1:[0,0,0,0,0,0],ko:["pass","pass","pass","pass","pass"],w:[3,3,3,3,3,3,3],dec:"Pending"});added++;
+  });
+  return `${name}: ${added} lead${added===1?"":"s"} added${dup?`, ${dup} already in the register`:""}${bad?`, ${bad} skipped (missing title, country, funder, theme, service or date)`:""}.`;
+}
+$("impLeads").addEventListener("change",async e=>{
+  if(typeof XLSX==="undefined"){$("regStatus").textContent="The Excel reader could not load (no internet connection?).";return}
+  const file=e.target.files[0];if(!file)return;
+  try{const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});$("regStatus").textContent=wb.Sheets["Opportunities"]?importLeads(wb,file.name):`${file.name}: not recognised – use the SKAT opportunities template (sheet "Opportunities").`}catch(err){$("regStatus").textContent=`${file.name}: could not be read.`}
+  save();renderKpis();renderCharts();renderReg();e.target.value="";
+});
+$("imp").addEventListener("change",async e=>{
+  const out=[];
+  if(typeof XLSX==="undefined"){$("impStatus").textContent="The Excel reader could not load (no internet connection?). Try again online.";return}
+  for(const file of e.target.files){
+    try{
+      const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+      if(wb.Sheets["References"]){
+        const rows=(readSheet(wb.Sheets["References"])||[]).filter(r=>txt(r["Ref ID"])&&txt(r["Project title (general wording)"])&&!/^EXAMPLE/i.test(txt(r["Project title (general wording)"]))&&!/^R-001, R-002/.test(txt(r["Ref ID"])));
+        const refs=rows.map(r=>({id:txt(r["Ref ID"]),title:txt(r["Project title (general wording)"]),country:txt(r["Country"]),other:txt(r["Other countries"]),funder:txt(r["Funder"]),clientType:txt(r["Client type"]),client:txt(r["Client name (only if public)"])||"client withheld",theme:code(r["Main theme"]),theme2:code(r["Second theme"]),service:code(r["Main service"]),role:txt(r["SKAT role"]),partners:txt(r["Partner firms"]),start:txt(r["Start year"]),end:txt(r["End year"]),status:txt(r["Status"]),band:txt(r["Contract value band"]),outputs:txt(r["Key services / outputs (short)"])}));
+        const miss=refs.filter(r=>!r.theme||!r.country||!r.funder||!r.role).length;
+        if(refs.length){S.refs=refs;S.src.refs=file.name+" · imported "+TODAY.toLocaleDateString("en-GB")}
+        out.push(`${file.name}: ${refs.length} reference${refs.length===1?"":"s"} loaded${miss?`, ${miss} missing theme, country, funder or role`:""}.`);
+      }else if(wb.Sheets["Expert profiles"]){
+        const rows=(readSheet(wb.Sheets["Expert profiles"])||[]).filter(r=>txt(r["Expert code"])&&!/^EXAMPLE/i.test(txt(r["Notes (no personal data)"]))&&!/^E-01, E-02/.test(txt(r["Expert code"])));
+        const exps=rows.map(r=>({id:txt(r["Expert code"]),profile:txt(r["Profile type"]),profile2:txt(r["Second profile type"]),staff:txt(r["Internal / associate"]),exp:txt(r["Experience"]),origin:txt(r["Origin"]),langs:txt(r["Languages"]),region:txt(r["Main region / country"]),other:txt(r["Other countries / regions"]),themes:[code(r["Main theme"]),code(r["Second theme"]),code(r["Third theme"])],role:txt(r["Typical role"]),funders:txt(r["Funders worked with"]),avail:txt(r["Availability"])||"Unknown",notes:txt(r["Notes (no personal data)"])}));
+        const miss=exps.filter(x=>!x.themes[0]||!x.region||!x.role).length;
+        if(exps.length){S.exps=exps;S.src.exps=file.name+" · imported "+TODAY.toLocaleDateString("en-GB")}
+        out.push(`${file.name}: ${exps.length} expert profile${exps.length===1?"":"s"} loaded${miss?`, ${miss} missing theme, region or role`:""}.`);
+      }else if(wb.Sheets["Partners"]){
+        const rows=(readSheet(wb.Sheets["Partners"])||[]).filter(r=>txt(r["Partner code"])&&txt(r["Partner name"])&&!/^EXAMPLE/i.test(txt(r["Partner name"]))&&!/^P-01, P-02/.test(txt(r["Partner code"])));
+        const ps=rows.map(r=>({id:txt(r["Partner code"]),name:txt(r["Partner name"]),country:txt(r["Country"]),type:txt(r["Partner type"]),themes:[code(r["Main theme"]),code(r["Second theme"])],funders:txt(r["Funders worked with"]),eu:txt(r["Can lead EU/IPA bids?"])||"Unknown",coop:txt(r["Worked with SKAT before?"])||"No",notes:txt(r["Notes"])}));
+        if(ps.length){S.partners=ps;S.src.partners=file.name+" · imported "+TODAY.toLocaleDateString("en-GB")}
+        out.push(`${file.name}: ${ps.length} partner${ps.length===1?"":"s"} loaded.`);
+      }else if(wb.Sheets["Opportunities"]){out.push(importLeads(wb,file.name))
+      }else out.push(`${file.name}: not recognised – use the SKAT templates (sheets "References", "Expert profiles", "Partners" or "Opportunities").`);
+    }catch(err){out.push(`${file.name}: could not be read.`)}
+  }
+  save();$("impStatus").textContent=out.join(" ");renderDb();e.target.value="";
+});
+
+const f=$("addForm");
+f.donor.innerHTML=DONORS.map(d=>`<option>${d}</option>`).join("");
+f.theme.innerHTML=Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+f.route.innerHTML=`<option value="">Automatic (from funder)</option>`+ROUTES.map(r=>`<option>${r}</option>`).join("");
+f.country.innerHTML=[...Object.keys(STRAT0.countries),"Other (outside pilot)"].map(c=>`<option>${c}</option>`).join("");
+f.layer.innerHTML=Object.entries(LAYERS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("addBtn").addEventListener("click",()=>{f.reset();$("qtext").value="";$("qresult").textContent="";$("dlg").showModal()});
+const KW={
+ country:[["North Macedonia",/north macedonia|macedonia|skopje/i],["Kosovo",/kosovo|pristina|prishtin/i],["Albania",/albania|tirana/i],["Serbia",/serbia|belgrade/i],["Bosnia and Herzegovina",/bosnia|herzegovina|sarajevo|republika srpska/i],["Montenegro",/montenegro|podgorica/i],["Regional WB6",/western balkans|wb6|regional/i]],
+ donor:[["World Bank",/world bank|ibrd|\bida\b/i],["WBIF / EIB / EBRD",/\bwbif\b|\beib\b|european investment bank|\bebrd\b|european bank for reconstruction/i],["KfW",/\bkfw\b/i],["GIZ",/\bgiz\b/i],["SDC",/\bsdc\b|swiss agency for development/i],["SECO",/\bseco\b|simap/i],["UN agencies",/\bundp\b|\bunops\b|unicef|\bunep\b|\bfao\b|\bungm\b|united nations/i],["ADA / Sida",/\bsida\b|swedish|\bada\b|austrian development/i],["WBF / Interreg / other",/interreg|western balkans fund|\bwbf\b/i],["EU",/european union|eu delegation|\bipa\b|europeaid|\bprag\b|european commission/i]],
+ theme:{"T-WASH":/water supply|sanitation|wastewater|sewer|\bwash\b|drinking water/gi,"T-IWRM":/river basin|groundwater|iwrm|water resources|catchment|flood/gi,"T-WGOV":/water governance|regulat|sector reform|water law/gi,"T-ENCL":/climate|adaptation|resilien|nature-based|\bndc\b|green transition/gi,"T-GOV":/municipal|local governance|decentrali|local self-government|citizen/gi,"T-PREP":/project preparation|feasibility|\bpiu\b|\bpmu\b|implementation support|tender documents|procurement support/gi,"T-UTIL":/utilit|non-revenue|\bnrw\b|tariff|investment readiness|municipal finance/gi,"T-EERC":/energy efficiency|district heating|renewable|building renovation/gi,"T-EUAP":/chapter 27|acquis|approximation|eu directive|accession/gi,"T-KM":/training|capacity development|learning|knowledge|facilitation|backstopping/gi,"T-SWM":/solid waste|landfill|waste management|recycling/gi},
+ neg:/supply of|delivery of goods|works contract|design and build|design-build|construction of|purchase of|equipment|vehicles/i,
+ service:/technical assistance|consultan|consulting services|advisory|feasibility|project preparation|\bpiu\b|\bpmu\b|capacity|training|evaluation|review|backstopping|supervision/i,
+ tender:/request for (expressions? of interest|proposals)|invitation (to|for) (tender|bid)|call for (tenders|proposals)|\breoi\b|\brfp\b|deadline for submission|closing date|submission deadline/i};
+const MONTHS=["january","february","march","april","may","june","july","august","september","october","november","december"];
+function parseDates(t){const out=[];let m;
+  const r1=/\b(\d{1,2})[./](\d{1,2})[./](20\d{2})\b/g;while(m=r1.exec(t))out.push(new Date(+m[3],+m[2]-1,+m[1]));
+  const r2=/\b(20\d{2})-(\d{2})-(\d{2})\b/g;while(m=r2.exec(t))out.push(new Date(+m[1],+m[2]-1,+m[3]));
+  const r3=new RegExp("\\b(\\d{1,2})\\s+("+MONTHS.join("|")+")\\s+(20\\d{2})","gi");while(m=r3.exec(t))out.push(new Date(+m[3],MONTHS.indexOf(m[2].toLowerCase()),+m[1]));
+  return out.filter(d=>d>=TODAY).sort((a,b)=>a-b)}
+function parseValue(t){const m=t.match(/(?:eur|€)\s?([\d.,]+)\s?(million|mio|mn|m)?\b/i)||t.match(/([\d.,]+)\s?(million|mio|mn)?\s?(?:eur|€)/i);if(!m)return 0;let n=parseFloat(m[1].replace(/,(?=\d{3})/g,"").replace(/\.(?=\d{3}\b)/g,"").replace(",","."));if(m[2])n*=1e6;return Math.round(n)}
+$("qsuggest").addEventListener("click",()=>{
+  const t=$("qtext").value;if(!t.trim()){$("qresult").textContent="Paste some text first.";return}
+  const found=[];const set=(name,v)=>{if(v!==undefined&&v!==""){f[name].value=v;found.push(name)}};
+  const lines=t.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  set("title",lines[0].slice(0,140));
+  const c=KW.country.find(([,r])=>r.test(t));if(c)set("country",c[0]);
+  const dn=KW.donor.find(([,r])=>r.test(t));if(dn)set("donor",dn[0]);
+  let best=null,bs=0;for(const [k,r] of Object.entries(KW.theme)){const n=(t.match(r)||[]).length;if(n>bs){bs=n;best=k}}if(best)set("theme",best);
+  const svc=KW.service.test(t),neg=KW.neg.test(t);
+  let layer="S-CONS";if(neg&&!svc)layer="S-EXCL";else if(/supervision/i.test(t))layer="S-DES";else if(/evaluation|review/i.test(t))layer="S-ME";else if(/backstopping/i.test(t))layer="S-BACK";else if(/training|capacity/i.test(t)&&!/feasibility|project preparation/i.test(t))layer="S-FIL";else if(/feasibility|project preparation|\bpiu\b|\bpmu\b|implementation support/i.test(t))layer="S-INV";
+  if(layer==="S-CONS"&&dn&&(S.strat.funders[dn[0]]||{group:""}).group.startsWith("A"))layer="S-INV";set("layer",layer);
+  set("kind",KW.tender.test(t)?"Tender":"Signal");
+  const ds=parseDates(t);if(ds.length){const d=ds[ds.length-1];set("deadline",`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`)}
+  const v=parseValue(t);if(v)set("value",v);
+  const cl=lines.slice(1).find(l=>/ministry|agency|utility|municipality|project implementation unit|public enterprise|water company/i.test(l));if(cl)set("client",cl.slice(0,100));
+  $("qresult").textContent="Filled from the text: "+found.join(", ")+". Check each field before saving."+(layer==="S-EXCL"?" Looks like works or supply – not SKAT's market.":"")+(ds.length?"":" No future date found: set the deadline by hand.");
+});
+$("dlg").addEventListener("close",()=>{
+  if($("dlg").returnValue!=="ok")return;
+  const d=Object.fromEntries(new FormData(f));
+  const man={};if(d.route)man.route=true;
+  const ids=S.opps.map(x=>+String(x.id).split("-").pop()).filter(Number.isFinite);const n=Math.max(0,...ids)+1;
+  S.opps.push({id:"OP-2026-"+String(n).padStart(3,"0"),title:d.title,country:d.country,client:d.client,donor:d.donor,theme:d.theme,layer:d.layer,deadline:d.deadline,value:+d.value||0,stage:"New",kind:d.kind,route:d.route,authority:d.authority,man,p1:[0,0,0,0,0,0],ko:["pass","pass","pass","pass","pass"],w:[3,3,3,3,3,3,3],dec:"Pending"});
+  save();renderKpis();renderCharts();renderReg();
+});
+
+const h=location.hash.slice(1);
+show(["register","assess","calendar","db","strategy","monitor","learning","settings"].includes(h)?h:"register");
+window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(["register","assess","calendar","db","strategy","monitor","learning","settings"].includes(v)&&v!==S.view)show(v)});
+}
+</script>
+</body>
+</html>

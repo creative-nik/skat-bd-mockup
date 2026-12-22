@@ -31,3 +31,17 @@ Version 0.5 is published separately at `/v05/` (https://creative-nik.github.io/s
 - **Pipeline overview** – leads by country, funder group and recommendation.
 
 All data remains fictional sample data.
+
+## Version 0.6 (separate link)
+
+Version 0.6 is at `/v06/` (https://creative-nik.github.io/skat-bd-mockup/v06/). Versions 0.4 (main page) and 0.5 (`/v05/`) stay unchanged. New in 0.6:
+
+- **Import leads from Excel** – load many leads at once with the opportunities template; duplicates are skipped.
+- **Copy register as a table** – paste the register into Excel or an email.
+- **Outcome and learning** – record submitted / won / lost / withdrawn with the reason; a Learning tab shows win rates by funder, country and theme and how often the tool's recommendation matched the decision.
+- **Risk flags** – tick named risks; they appear in the bid/no-bid note and suggest the risk score.
+- **Edit data in the tool** – add, edit or delete references, expert profiles and partners.
+- **Partner list and suggestions** – import a partner list; the tool suggests partners for each lead's partner need.
+- **Calendar** – deadlines, decision dates and expected signals for the next 8 weeks.
+
+All data remains fictional sample data, including 7 fictional past leads for the learning view.
