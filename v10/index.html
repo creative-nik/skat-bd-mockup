@@ -48,7 +48,7 @@ nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
 #calModes button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
 @media(max-width:700px){.mselbox .citem{grid-template-columns:auto minmax(0,1fr)}.mselbox .citem>span:first-child{display:none}.mday{min-height:58px}.mev,.mday .more{display:none}.mday .dots{display:flex}.mwd{font-size:11px;padding:4px}}
 
-#bidBox .row{grid-template-columns:minmax(8em,auto) minmax(0,1fr)}#bidBox .row select{width:100%}
+#bidBox .row.brow{grid-template-columns:minmax(7.5em,auto) minmax(0,1fr)}#bidBox .row.brow select{width:100%}#bidBox .row.xrow{grid-template-columns:minmax(0,1fr) auto;align-items:start}#bidBox .row.xrow .tag{white-space:nowrap;margin-top:2px}
 .rolebar{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:#cfe2ec}.rolebar label{display:flex;gap:6px;align-items:center}.rolebar select,.rolebar input{padding:6px 8px;border-radius:8px;border:1px solid #3c6a88;background:#0b2e46;color:#fff;min-height:36px;font-size:14px}.rolebar input{width:150px}
 button:disabled,select:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 </style>
@@ -1025,8 +1025,8 @@ function renderBid(){
   if(!o.bid){$("bidBox").innerHTML=`<div class="card"><h3>${esc(o.title)}</h3><p class="mut">Decision: ${esc(o.dec)}${o.decBy?" · recorded by "+esc(o.decBy):""}. Deadline ${fmtD(o.deadline)} (${days(o.deadline)} days).</p><button class="btn" id="bidStart">Start bid preparation</button></div>`;return}
   const b=o.bid,ef=effort(o),dd=b.days??ef.days,done=b.checklist.filter(c=>c.done).length,mx=matrix(o),mp=matchPartners(o);
   $("bidBox").innerHTML=`<div class="grid">
-  <div class="card"><h3>Bid team</h3><div class="row"><span>Bid manager</span><select data-bt="mgr">${TEAM.map(t=>`<option${t===(b.mgr||o.owner)?" selected":""}>${esc(t)}</option>`).join("")}</select></div><div class="row"><span>Technical lead</span><select data-bt="tl">${["",...TEAM].map(t=>`<option${t===b.tl?" selected":""}>${esc(t)}</option>`).join("")}</select></div>
-   <h3 style="margin-top:14px">Proposed key experts (codes)</h3>${mx.map(m=>`<div class="row"><span>${esc(m.p.title)}<div class="mut">${m.best?esc(m.best.e.id)+" · "+esc(m.best.e.profile):"Gap – associate or partner needed"}</div></span><span class="tag ${m.cls}">${m.status}</span></div>`).join("")}
+  <div class="card"><h3>Bid team</h3><div class="row brow"><span>Bid manager</span><select data-bt="mgr">${TEAM.map(t=>`<option${t===(b.mgr||o.owner)?" selected":""}>${esc(t)}</option>`).join("")}</select></div><div class="row brow"><span>Technical lead</span><select data-bt="tl">${["",...TEAM].map(t=>`<option${t===b.tl?" selected":""}>${esc(t)}</option>`).join("")}</select></div>
+   <h3 style="margin-top:14px">Proposed key experts (codes)</h3>${mx.map(m=>`<div class="row xrow"><span>${esc(m.p.title)}<div class="mut">${m.best?esc(m.best.e.id)+" · "+esc(m.best.e.profile):"Gap – associate or partner needed"}</div></span><span class="tag ${m.cls}">${m.status}</span></div>`).join("")}
    <h3 style="margin-top:14px">Partners to approach</h3>${mp.length?mp.map(m=>`<div class="row"><span><span class="mut">${esc(m.p.id)}</span> ${esc(m.p.name)}</span></div>`).join(""):`<p class="mut">No partner needed or none in the partner list.</p>`}
    <p class="mut">Started ${esc(b.started)} by ${esc(b.by)}. CVs are retrieved at SKAT through the private name key.</p></div>
   <div class="card"><h3>Checklist <span class="mut">${done} of ${b.checklist.length} done</span></h3><div class="meter"><i style="width:${done/b.checklist.length*100}%"></i></div>${b.checklist.map((c,i)=>`<label class="chk"><input type="checkbox" data-ck="${i}"${c.done?" checked":""}> ${esc(c.t)}</label>`).join("")}</div>
