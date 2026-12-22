@@ -45,3 +45,18 @@ Version 0.6 is at `/v06/` (https://creative-nik.github.io/skat-bd-mockup/v06/). 
 - **Calendar** – deadlines, decision dates and expected signals for the next 8 weeks.
 
 All data remains fictional sample data, including 7 fictional past leads for the learning view.
+
+## Version 1.0 (separate link) – full mockup, waiting only for real data
+
+Version 1.0 is at `/v10/` (https://creative-nik.github.io/skat-bd-mockup/v10/). Earlier versions stay unchanged. New in 1.0:
+
+- **Dashboard** – pipeline value, expected value (value × likelihood of winning), funnel, deadlines by month, team workload.
+- **New-leads inbox** – a simulated weekly scan; staff accept or reject each notice with a reason.
+- **Tender document reader** – upload terms of reference (PDF); eligibility, turnover, similar assignments and key experts are found with page numbers and proposed as knock-out checks.
+- **Expert fit matrix** – required positions against anonymised profiles; gaps flagged for an associate or partner.
+- **Competitors and past awards** – likely competitors, typical values and partners from a sample awards list.
+- **Decision log and note export** – who decided what and when; the note downloads as Word or prints to PDF.
+- **Signal-to-tender link**, **bid preparation** (team, checklist, effort and cost, partner email drafts), **learning suggestions** and **roles** (BD staff, technical lead, management approver).
+- **Data readiness** – an import route, check and gap report for every SKAT data source; templates and test files in `/v10/templates/`.
+
+All data is fictional sample data.
